@@ -5,9 +5,10 @@ node_modules/
 .nightshift/
 demo/
 
-# A project's schedule file is the cron job's memory, not source: its lastRunAt belongs to the host
-# it runs on. Commit a template if you need one, and let `tick.mjs init` write the real file.
+# A schedule file is the cron job's memory, not source: its lastRunAt belongs to the host it runs
+# on. Let `keeper:init` and `nightly init` write the real files on each host.
 nightshift.schedule.json
+keeper.schedule.json
 
 # One pass's timestamped step log. Keep it on the host that ran the pass; it is evidence, not source.
 runs/
