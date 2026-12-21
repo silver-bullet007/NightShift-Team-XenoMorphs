@@ -10,6 +10,7 @@
  */
 import { createLiveModel, functionModel, isLive, liveModelName, liveModelSpec } from "@future-agi/omega-core/testing";
 import { offlineKeeperReply } from "./keeper/offline-replies.mjs";
+import { offlineWatcherReply } from "./watcher/offline-replies.mjs";
 
 /** The provider id the agent specs name in `model`, when the run is keyless. */
 export const OFFLINE_MODEL_ID = "nightshift-offline";
@@ -68,6 +69,9 @@ export function createModel() {
       // The keepers answer a JSON contract, not prose; `offline-replies.mjs` writes it from the brief.
       const keeper = offlineKeeperReply(text);
       if (keeper !== undefined) return { content: keeper };
+      // The watcher's analyst and drafter answer their own two contracts, from the night's logs.
+      const watcher = offlineWatcherReply(text);
+      if (watcher !== undefined) return { content: watcher };
       const found = facts(text);
       if (found.incident !== undefined) {
         return {

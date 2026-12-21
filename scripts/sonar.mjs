@@ -42,6 +42,13 @@ function scanSettings() {
   };
 }
 
+/**
+ * `--wait` (or SONAR_QUALITY_GATE_WAIT) makes the scanner wait for the quality gate and exit
+ * non-zero when it fails, which is how CI turns "the gate passes on main" into a failing job rather
+ * than a green one with a bad gate behind it.
+ */
+const waitForGate = process.argv.includes("--wait") || setting("SONAR_QUALITY_GATE_WAIT") !== undefined;
+
 const { token, organization, serverUrl, projectKey, missing } = scanSettings();
 
 if (missing.length > 0) {
@@ -53,11 +60,13 @@ if (missing.length > 0) {
 }
 
 console.log(`sonar: analysing for organization ${organization} at ${serverUrl}`);
+if (waitForGate) console.log("sonar: waiting for the quality gate; a failing gate fails this command.");
 await scan({
   serverUrl,
   token,
   options: {
     "sonar.organization": organization,
-    ...(projectKey === undefined ? {} : { "sonar.projectKey": projectKey })
+    ...(projectKey === undefined ? {} : { "sonar.projectKey": projectKey }),
+    ...(waitForGate ? { "sonar.qualitygate.wait": "true" } : {})
   }
 });

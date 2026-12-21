@@ -10,9 +10,10 @@ import sonarjs from "eslint-plugin-sonarjs";
 
 export default [
   {
-    // Dependencies, the pages the doc-keeper writes, and one run's logs and saved state: none of it
-    // is source of ours. The same list is `sonar.exclusions` in sonar-project.properties.
-    ignores: ["node_modules/**", "docs/**", "runs/**", ".nightshift/**", "coverage/**"]
+    // Dependencies, the pages the doc-keeper writes, the fixes the watcher staged for review, and
+    // one run's logs and saved state: none of it is source of ours. The same list is
+    // `sonar.exclusions` in sonar-project.properties.
+    ignores: ["node_modules/**", "docs/**", "runs/**", "incidents/**", ".nightshift/**", "coverage/**"]
   },
   sonarjs.configs.recommended,
   {

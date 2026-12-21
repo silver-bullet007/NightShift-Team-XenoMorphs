@@ -1,0 +1,58 @@
+# Lint, tests and the SonarQube quality gate.
+#
+# `check` runs on every push and pull request: Sonar's own JavaScript rules through
+# eslint-plugin-sonarjs, then the whole unit suite, including the crash-and-resume tests.
+#
+# `sonarqube` runs on main only, and it runs the project's own `npm run sonar` rather than a
+# third-party action, so the analysis CI uploads is the one you can reproduce locally. `--wait`
+# makes the job wait for the quality gate and fail when the gate fails, which is what makes "the
+# quality gate passes on main" a check somebody can point at instead of a claim.
+#
+# It needs two repository settings, neither of which belongs in this file:
+#   secrets.SONAR_TOKEN        an analysis token from SonarQube Cloud
+#   vars.SONAR_ORGANIZATION    the organization slug in https://sonarcloud.io/organizations/<slug>
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  sonarqube:
+    name: SonarQube quality gate
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Sonar reads history to attribute issues to the commit that introduced them.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Analyse and wait for the quality gate
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+        run: npm run sonar -- --wait

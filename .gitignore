@@ -13,6 +13,10 @@ keeper.schedule.json
 # One pass's timestamped step log. Keep it on the host that ran the pass; it is evidence, not source.
 runs/
 
+# What the incident watcher staged for a morning review: a note, a drafted fix and a verdict. It is
+# one host's night, and approving it is what puts the change in the tree where it can be committed.
+incidents/
+
 # Local configuration, from .env.example.
 .env
 

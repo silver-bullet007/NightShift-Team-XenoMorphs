@@ -20,10 +20,16 @@ export function appendLine(file, line) {
   appendFileSync(file, `${line}\n`);
 }
 
-/** Every non-empty line of a file; a file that does not exist yet reads as no lines. */
+/**
+ * Every non-empty line of a file; a file that does not exist yet reads as no lines.
+ *
+ * A leading byte-order mark is dropped: the watcher reads logs written by other programs, and a BOM
+ * on the first line would otherwise make it unparseable as JSON.
+ */
 export function readLines(file) {
   if (!existsSync(file)) return [];
   return readFileSync(file, "utf8")
+    .replace(/^\uFEFF/, "")
     .split("\n")
     .filter((line) => line.trim() !== "");
 }

@@ -1,11 +1,13 @@
 # NightShift XenoMorphs
 
-**Two agents that keep a codebase's documentation and its unit tests in step with the code —
-overnight, on everything the day pushed.**
+**An Omega agent team that keeps a codebase's documentation and its unit tests in step with the code
+— overnight, on everything the day pushed — and reports its own failures to you in the morning.**
 
 Developers push all day. After the night hour one pass picks up everything that landed since the
 keepers last caught up, writes the pages a new engineer reads first, and mends the unit tests the
-day's changes broke. The pass checkpoints itself to disk, so a machine that dies halfway carries on
+day's changes broke. A third agent pair then reads the logs those passes wrote, raises what went
+wrong as an incident, and drafts the fix — checked against Sonar's rules, staged, and left for you to
+approve over coffee. Every pass checkpoints itself to disk, so a machine that dies halfway carries on
 from the step it died in, and every step it takes is written, timestamped, to a folder under
 `runs/`.
 
@@ -20,16 +22,36 @@ mid-call, and a nightly handover digest. It is where the durability patterns her
                                                   │       → test-mender → tests
                                                   │       → baseline
                                                   │  runs/20261221T020007Z__night-…/
+                                                  │
+                                                  │  logs → incident-analyst → note.md
+                                                  │       → fix-drafter → proposed/
+                                                  │       → Sonar's rules → review.md
+                                                  │  incidents/<night>__<failure>/  ← you decide
 ```
 
 ---
 
-## The two agents
+## What a reviewer can check, and how
+
+| claim | the command that shows it |
+| --- | --- |
+| The agents run on Omega | `src/*/workflow.mjs` — `defineWorkflow`, `agentStep`, `toolStep` from `@future-agi/omega-core`, run by `AgentWorkflowRunner` |
+| The repository is connected to SonarQube, and the gate passes on `main` | `npm run lint` locally; `.github/workflows/ci.yml` runs `npm run sonar -- --wait` on every push to `main`, and fails the job when the gate fails |
+| They work on their own for at least six hours, with a log to show it | `npm run shift` then `npm run shift:report` — the hours are counted out of `runs/<session>/steps.jsonl` |
+| It survives having the plug pulled | `npm run drill` — SIGKILL mid-step, restart, same run folder continued |
+| All of it, in three minutes | [`DEMO.md`](DEMO.md) |
+| None of it needs an API key | `npm run check` — 74 tests, keyless and offline |
+
+---
+
+## The agents
 
 | agent | what it decides |
 | --- | --- |
 | **`doc-keeper`** | What a newcomer needs to be told about each changed module, and — in `apiChanges` — what each change means for the code that calls it. |
 | **`test-mender`** | Which unit test code that change *forces* to change: a renamed field, a dropped field, a moved parameter list, an export that is gone. |
+| **`incident-analyst`** | What went wrong in the night's logs, where, and which source files the evidence actually implicates. |
+| **`fix-drafter`** | The smallest change that addresses that cause — drafted, never applied. |
 
 They are plain Omega `AgentSpec`s (`src/keeper/agents.mjs`) run as agent steps of one
 `AgentWorkflowRunner` graph, and the hand-off between them is the point: the first establishes what
@@ -52,6 +74,46 @@ assertion to make a test pass. A change it cannot be certain about — a paramet
 export that leaves a test with nothing to assert — is reported as **unresolved**, with the reason,
 for a person to decide. Every file it edits is copied into `.nightshift/keeper/backups/<run>/`
 first, so one copy puts the old tests back.
+
+### The overnight incident watcher
+
+The keepers write a step log for every pass. The watcher reads those logs — and any application log
+you name in `WATCHER_LOG_FILES` — finds the failures nobody has been told about yet, and turns each
+of them into one folder under `incidents/`:
+
+| file | what it is |
+| --- | --- |
+| `note.md` | what went wrong, where, and what it means, as the analyst wrote it |
+| `proposed/` | the drafted files, laid out exactly as they would sit in the repository |
+| `review.md` | the verdict: the draft, the Sonar check of it, and how to approve or reject it |
+| `review.json` | the same verdict as data, which the approval CLI reads and writes back |
+| `before/` | the original of every file an approval overwrote |
+
+**Nothing in `proposed/` is part of the repository until you approve it.** That split is the whole
+point: the agents may be wrong at 03:00, and a wrong patch that was never applied costs you a
+morning's reading rather than a bad deploy.
+
+Before you are asked to look at it, the draft is run through the project's own gate — the same
+`eslint-plugin-sonarjs` rules `npm run lint` runs — *as the file it would become*, so the
+configuration that applies to `src/` or `test/` is the configuration it is judged by. A draft that
+trips a Sonar rule is reported as `failed` in `review.md`, and the repository never saw it.
+
+```bash
+npm run watcher            # one pass over the logs
+npm run watcher:status     # new failures, and what is waiting for you
+npm run watcher:review     # the morning list
+npm run watcher:show -- <incident>
+npm run watcher:approve -- <incident>     # copies proposed/ into the working tree
+npm run watcher:reject  -- <incident> "the cause is elsewhere"
+```
+
+Approving lands the change in your working tree and stops there: it does not commit and does not
+push, so you read the diff and run `npm run check` before any of it becomes history.
+
+Keyless, the drafter stages a **reproduction** rather than a repair — one `it.todo` per failure the
+night recorded — and lists every judgement call as unresolved. Name a model in `OMEGA_LIVE_MODEL`
+and the same prompt drafts the repair itself, as exact `find`/`replace` edits that the staging step
+refuses unless each snippet appears in its file exactly once.
 
 ---
 
@@ -142,6 +204,20 @@ Eight steps, one per superstep, each with its own checkpoint (`src/keeper/workfl
 | `apply_test_updates` | The edits are checked and applied, inside the test directory. |
 | `commit_baseline` | The pass records what it caught up with — last of all. |
 
+The watcher is the same shape: nine steps, one per superstep, one checkpoint each
+(`src/watcher/workflow.mjs`).
+
+| step | what happens |
+| --- | --- |
+| `scan_logs` | The failures in the night's logs that have not been triaged yet. |
+| `triage_brief` | **incident-analyst** reads them and writes the note. |
+| `write_note` | `note.md` is written into a new incident folder. |
+| `fix_brief` | **fix-drafter** reads the note and the suspect files, and drafts the change. |
+| `stage_fix` | The draft is staged under `proposed/`, inside `src`, `test` or `docs` only. |
+| `check_fix` | Sonar's JavaScript rules are run over the staged draft. |
+| `await_approval` | The verdict is written, and the incident is left for a person. |
+| `commit_seen` | The triaged failures are recorded — last of all. |
+
 ### What counts as a change
 
 The baseline is a content fingerprint of every source file, in
@@ -211,6 +287,72 @@ night, the interruption included. `runs/last-run.json` always points at the newe
 
 ---
 
+## Holding the watch for a whole shift
+
+Cron is enough for one night's pass. A *shift* is one process that stays up and keeps working:
+
+```bash
+npm run shift                       # six hours, one duty cycle every five minutes
+npm run shift -- --hours 8 --interval 600
+npm run shift -- --handover         # hand the keepers their work on the first cycle
+npm run shift:status                # the shift on disk right now
+npm run shift:report                # what it did, and for how long
+```
+
+Each **duty cycle** ticks the keepers' overnight schedule and then runs the watcher over the logs
+that tick just wrote — in that order, so a keeper pass that failed at 02:15 is triaged in the same
+cycle rather than a night later. Between cycles the process sleeps.
+
+Three properties make it a shift rather than a loop, and the suite asserts each:
+
+- **Durable.** The session is written to disk after every cycle. A process killed four hours in
+  restarts into the *same* session — same id, same end time, same log folder — and the shift still
+  ends when it was always going to end.
+- **Unattended.** A cycle that throws is recorded as `duty.failed` and the shift continues. The
+  failing pass keeps its own checkpoint, so the next cycle picks it up where it died, and the watcher
+  reads the failure out of this very log and raises it for the morning.
+- **Accountable.** `npm run shift:report` counts the hours out of the log rather than out of anyone's
+  word: first entry, last entry, cycles, resumes, failures, and the incidents raised.
+
+```json
+{
+  "sessionId": "20261221T200000Z__session",
+  "startedAt": "2026-12-21T20:00:01.118Z",
+  "lastEntryAt": "2026-12-22T02:00:04.902Z",
+  "elapsedHours": 6,
+  "cycles": 72,
+  "resumes": 1,
+  "failures": 0,
+  "incidents": ["20261221T221504Z__fe40e8679e19"],
+  "heldForSixHours": true
+}
+```
+
+## The pull-the-plug drill
+
+```bash
+npm run drill            # the keepers: killed inside apply_doc_updates
+npm run drill watcher    # the watcher: killed inside stage_fix
+```
+
+It is a real drill, not a simulation of one. A child process runs the actual pipeline against a
+scratch checkout under `.nightshift/drill/`; the step named by `KEEPER_HANG_AT` never returns; the
+drill waits until the checkpoint on disk says the pass has reached that step, then sends **SIGKILL**,
+which no handler of ours can intercept. A second process is started with the hang removed.
+
+```
+reached apply_doc_updates: completed [input, scan_changes, doc_brief]
+pulling the plug (SIGKILL 27420) — no handler, no cleanup, no flush
+checkpoint on disk: phase=after_superstep superstep=2 next=[apply_doc_updates]
+starting it again, with the hang removed
+PASS: the restarted process continued …/runs/20261221T201444Z__keeper from apply_doc_updates and finished.
+```
+
+The log it prints is one folder, before and after the kill: the steps the first process finished, the
+`run.resumed` line, and the remaining steps the second one ran.
+
+---
+
 ## SonarQube
 
 Two gates, because they catch different things at different moments.
@@ -232,10 +374,23 @@ npm run sonar
 ```
 
 `sonar-project.properties` says *what* to analyse (`src` as sources, `test` as tests; `docs/`,
-`runs/` and `.nightshift/` excluded, since the first is written by the doc-keeper and the other two
-are one pass's logs and state). The organization and the token are secrets and are deliberately not
-in it: `scripts/sonar.mjs` reads them from the environment and exits `78` with a readable message
-when they are absent, so a missing token never looks like a failed quality gate.
+`runs/`, `incidents/` and `.nightshift/` excluded, since the first is written by the doc-keeper, the
+third is what the watcher staged for review, and the rest are one pass's logs and state). The
+organization and the token are secrets and are deliberately not in it: `scripts/sonar.mjs` reads them
+from the environment and exits `78` with a readable message when they are absent, so a missing token
+never looks like a failed quality gate.
+
+**On main, in CI.** `.github/workflows/ci.yml` runs lint and the whole suite on every push and pull
+request, and on pushes to `main` it runs this same `npm run sonar` with `--wait`, which waits for the
+quality gate and **fails the job when the gate fails**. It needs two repository settings:
+
+| setting | where | what it is |
+| --- | --- | --- |
+| `SONAR_TOKEN` | repository *secret* | an analysis token from SonarQube Cloud |
+| `SONAR_ORGANIZATION` | repository *variable* | the slug in `https://sonarcloud.io/organizations/<slug>` |
+
+That is deliberately the project's own script rather than a third-party action: the analysis CI
+uploads is the one you can reproduce locally with one command.
 
 ---
 
@@ -251,6 +406,12 @@ Every value is optional and read from `.env` (see `.env.example` for the annotat
 | `KEEPER_NIGHT_HOUR` | `2` | the UTC hour the day counts as over |
 | `KEEPER_APPLY` | `1` | `0` reports the pages and edits it *would* make, writes none, and records no catch-up — so a later pass with writing on still does the work |
 | `KEEPER_MAX_FILES` | `25` | the most changed files one pass takes on; the rest wait |
+| `WATCHER_INCIDENTS_DIR` / `WATCHER_STATE_DIR` | `incidents` / `.nightshift/watcher` | where the watcher leaves a review, and what it remembers |
+| `WATCHER_LOG_FILES` | unset | application logs outside `runs/` to read as well, comma-separated |
+| `WATCHER_APPLY` | `1` | `0` reports the note and the draft without writing either, and triages nothing |
+| `WATCHER_MAX_SIGNALS` | `25` | the most failures one pass takes on |
+| `NIGHTSHIFT_SESSION_HOURS` | `6` | how long `npm run shift` holds the watch |
+| `NIGHTSHIFT_TICK_SECONDS` | `300` | the gap between duty cycles |
 | `OMEGA_LIVE_MODEL` | unset (keyless) | `<vendor>:<model>` to run on a real model |
 
 A dry run is the way to see what a night would do to a repository you have not trusted it with yet:
@@ -269,6 +430,10 @@ excludes:
 | `keeper/baseline.json` | the fingerprints and module summaries of the last caught-up state |
 | `keeper/checkpoint.json`, `keeper/checkpoints.jsonl` | the newest saved step, and the history |
 | `keeper/backups/<run>/` | the test files a pass replaced, before it replaced them |
+| `watcher/seen.json` | the failures already triaged, so one incident is raised once |
+| `watcher/checkpoint.json` | the watcher pass a kill left behind |
+| `supervisor/session.json` | the shift a restarted process rejoins |
+| `drill/` | the scratch checkouts `npm run drill` kills a pass in |
 | `store.key` | the key the night shift's durable run store is encrypted with — **a secret** |
 | `runs.jsonl`, `memory.json` | the night shift's run store and shared memory |
 
@@ -294,14 +459,30 @@ src/
     journal.mjs             the timestamped log under runs/
     offline-replies.mjs     the keyless stand-in for both agents
     config.mjs, paths.mjs   configuration, and where a write is allowed to land
+  watcher/
+    agents.mjs              the analyst and the drafter, and their contracts
+    workflow.mjs            the nine-step graph they run in
+    run.mjs                 one pass, its resume, and its status
+    signals.mjs             the failures in the logs, and the ones already triaged
+    incidents.mjs           the note, the staged draft, the verdict, and the approval
+    sonar-check.mjs         Sonar's rules, run on a draft before anybody is asked to approve it
+    approve.mjs             the morning review: list, show, approve, reject
+    tools.mjs, config.mjs, offline-replies.mjs
+  nightshift/
+    supervisor.mjs          the shift: duty cycles, the session, and the hours on record
   lib/
     checkpoint-store.mjs    the write-through checkpoint store both pipelines share
     json-text.mjs, jsonl.mjs
   crash-safe/, nightly/     the night shift (below)
-scripts/sonar.mjs           the SonarQube Cloud upload
+scripts/
+  sonar.mjs                 the SonarQube Cloud upload, and the quality gate wait
+  pull-the-plug.mjs         the drill: SIGKILL mid-step, restart, prove it continued
+.github/workflows/ci.yml    lint and tests everywhere; the quality gate on main
 test/
   keeper.test.mjs           a field rename reaching docs and tests; the log; a SIGKILLed pass
   overnight.test.mjs        a day of pushes; missed nights; a night left unfinished
+  watcher.test.mjs          a failed night triaged, drafted, checked, approved and rejected
+  supervisor.test.mjs       a shift held to its end, killed halfway, and one that kept throwing
   crash-safe.test.mjs, nightly.test.mjs
 ```
 
@@ -342,6 +523,9 @@ run.
   identically, the test edits are re-checked against the file as it now is, and the night shift's
   external calls carry an idempotency key. A workflow with tool steps and no durable tool journal
   warns about this once per process; that warning is expected.
+- **The watcher proposes; it never applies.** A drafted fix sits in `incidents/<id>/proposed/` until
+  somebody runs `watcher:approve`, and approving puts it in the working tree without committing it.
+  Keyless, what it drafts is a reproduction rather than a repair — see above.
 - **The test-mender is conservative by design.** It will leave work unresolved rather than guess,
   and `npm run sonar`'s gate, your CI and your review are still what decide whether a night's edits
   are right. Read the diff before you merge a night.

@@ -1,0 +1,155 @@
+/**
+ * What the supervisor must prove: it holds the watch for the whole shift, it survives a duty cycle
+ * that throws, and a process killed halfway through rejoins the *same* shift instead of starting a
+ * fresh one — same session, same end time, same log folder.
+ *
+ * The clock is simulated, so a six-hour shift replays in milliseconds: `sleep` advances the fake
+ * clock instead of waiting. Runs with no API key and no network.
+ */
+import assert from "node:assert/strict";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, it } from "node:test";
+import { KEEPER_SCHEDULE_FILE } from "../src/keeper/overnight.mjs";
+import { readSession, runSession, sessionReport, sessionStatus } from "../src/nightshift/supervisor.mjs";
+
+/** One simulated hour of shift, in the fake clock's milliseconds. */
+const CYCLE_MS = 1_000;
+
+/** A clock a test drives: sleeping moves it, so the shift runs at full speed. */
+function fakeClock(startedAt) {
+  let at = Date.parse(startedAt);
+  return {
+    now: () => at,
+    sleep: async (ms) => {
+      at += ms;
+    }
+  };
+}
+
+/** A checkout for the night shift to watch. */
+function createProject() {
+  const dir = mkdtempSync(join(tmpdir(), "shift-"));
+  mkdirSync(join(dir, "src"), { recursive: true });
+  mkdirSync(join(dir, "test"), { recursive: true });
+  writeFileSync(join(dir, "src", "widget.mjs"), "/** A widget. */\nexport const widget = (size) => size;\n");
+  return dir;
+}
+
+/** A shift of four cycles, with the clock under the test's control. */
+const shift = (dir, clock, extra = {}) =>
+  runSession(dir, {
+    overrides: { durationMs: 4 * CYCLE_MS, intervalMs: CYCLE_MS },
+    clock: clock.now,
+    sleep: clock.sleep,
+    ...extra
+  });
+
+describe("a shift held to its end", () => {
+  let dir;
+  let result;
+  let report;
+
+  before(async () => {
+    dir = createProject();
+    result = await shift(dir, fakeClock("2026-12-21T20:00:00Z"));
+    report = sessionReport(dir);
+  });
+
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("runs one duty cycle per interval until the shift is over", () => {
+    assert.equal(result.completed, true);
+    assert.equal(result.totalCycles, 4, "four intervals, four cycles");
+    assert.equal(result.elapsedMs, 4 * CYCLE_MS);
+  });
+
+  it("creates the keepers' schedule it needs, once", () => {
+    const log = readFileSync(join(result.logDir, "run.log"), "utf8");
+    assert.match(log, /schedule\.created/);
+    assert.equal(log.split("schedule.created").length - 1, 1);
+  });
+
+  it("writes one timestamped log that accounts for the whole shift", () => {
+    assert.equal(report.cycles, 4);
+    assert.equal(report.failures, 0);
+    assert.equal(report.logDir, result.logDir);
+    assert.ok(report.entries > result.totalCycles, "every cycle logs more than its own summary line");
+  });
+
+  it("records the shift as finished", () => {
+    const session = readSession(join(dir, ".nightshift", "supervisor"));
+    assert.equal(session.cycles, 4);
+    assert.ok(session.finishedAt !== undefined);
+    assert.equal(sessionStatus(dir, { clock: () => Date.parse(session.endsAt) + 1 }).open, false);
+  });
+});
+
+describe("a shift whose process was killed halfway", () => {
+  let dir;
+  let clock;
+  let killed;
+  let restarted;
+
+  before(async () => {
+    dir = createProject();
+    clock = fakeClock("2026-12-21T20:00:00Z");
+    // One cycle, and then the process is gone: no shutdown, no final write of its own.
+    killed = await shift(dir, clock, { maxCycles: 1 });
+    restarted = await shift(dir, clock);
+  });
+
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("left a shift that was still open", () => {
+    assert.equal(killed.completed, false);
+    assert.equal(killed.totalCycles, 1);
+    assert.equal(sessionStatus(dir, { clock: clock.now }).session.sessionId, killed.sessionId);
+  });
+
+  it("rejoins the same shift rather than starting another", () => {
+    assert.equal(restarted.sessionId, killed.sessionId);
+    assert.equal(restarted.logDir, killed.logDir, "one shift, one log folder");
+    assert.equal(restarted.endsAt, killed.endsAt, "the shift still ends when it was always going to");
+    assert.equal(restarted.resumes, 1);
+  });
+
+  it("counts the cycles of both processes as one shift", () => {
+    const report = sessionReport(dir);
+    assert.equal(report.resumes, 1);
+    assert.equal(report.cycles, restarted.totalCycles);
+    assert.ok(restarted.totalCycles > killed.totalCycles, "the restarted process did the rest of the work");
+    assert.match(readFileSync(join(restarted.logDir, "run.log"), "utf8"), /session\.resumed/);
+  });
+});
+
+describe("a duty cycle that throws", () => {
+  let dir;
+  let result;
+
+  before(async () => {
+    dir = createProject();
+    // The keepers' schedule file is unreadable, so ticking them fails on every cycle.
+    writeFileSync(join(dir, KEEPER_SCHEDULE_FILE), "not json at all\n");
+    result = await shift(dir, fakeClock("2026-12-21T20:00:00Z"));
+  });
+
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("does not end the shift", () => {
+    assert.equal(result.completed, true);
+    assert.equal(result.totalCycles, 4);
+  });
+
+  it("records the failure and keeps going", () => {
+    const report = sessionReport(dir);
+    assert.equal(report.failures, 4, "one failed half-cycle per cycle");
+    assert.equal(report.cycles, 4);
+    assert.match(readFileSync(join(result.logDir, "run.log"), "utf8"), /duty\.failed .*part=keeper/);
+  });
+
+  it("still runs the half of the cycle that works", () => {
+    assert.match(readFileSync(join(result.logDir, "run.log"), "utf8"), /duty\.watcher/);
+  });
+});
