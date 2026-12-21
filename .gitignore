@@ -1,0 +1,18 @@
+node_modules/
+
+# The team's own state: checkpoints, durable run store, memory, effects journal — and store.key,
+# which is the secret the run store is encrypted with. None of it belongs in version control.
+.nightshift/
+demo/
+
+# A project's schedule file is the cron job's memory, not source: its lastRunAt belongs to the host
+# it runs on. Commit a template if you need one, and let `tick.mjs init` write the real file.
+nightshift.schedule.json
+
+# One pass's timestamped step log. Keep it on the host that ran the pass; it is evidence, not source.
+runs/
+
+# Local configuration, from .env.example.
+.env
+
+*.log
