@@ -32,7 +32,85 @@ Do not try to screen-record the six hours. Windows recorders stop when the sessi
 evidence a reviewer wants is the log, not six hours of a dark screen: `unattended-night.txt` holds
 the kill and the restart, and `npm run night:evidence` publishes the shift's own log.
 
-## Pulling the plug on camera, yourself
+## Stopping it mid-job, and showing the agents carry on
+
+This is the shot the requirement asks for — *stop the program in the middle of a job and start it
+again; your agents should carry on from where they stopped, not start over* — and it is three
+commands in two PowerShell windows. **Not Git Bash:** its `kill` uses MSYS process ids that do not
+match Windows ones, so the kill misses.
+
+**Window A.** `npm run demo:plug` runs a real keeper pass over a copy of `sample-app/`, with one
+change a developer just pushed. It stops at the first step after the doc-keeper has finished
+thinking, and waits:
+
+```
+  a developer pushed: "Express the tax rate as a percentage"
+  buildInvoice now asks for a pricing rule that no longer exists
+
+==========================================================================
+  THE DOC-KEEPER HAS FINISHED ITS WORK, AND OMEGA HAS CHECKPOINTED IT.
+  The pass is now stopped inside apply_doc_updates, and will not go on by itself.
+
+  THIS PROCESS IS 19396. Kill it from another terminal:
+      taskkill /F /PID 19396      (Windows)
+==========================================================================
+```
+
+**Window B.** `taskkill /F /PID 19396`. Window A dies mid-job: no handler, no cleanup, nothing
+written on the way out.
+
+**Window A, with that process dead.** `npm run demo:plug -- show` reads `checkpoint.json` — written
+by Omega's `AgentWorkflowRunner`, not by any script of ours — and prints the agent's own answer out
+of it:
+
+```
+  WHAT SURVIVED THE KILL, read out of Omega's own checkpoint file
+  …\.nightshift\keeper\checkpoint.json
+
+  written by      Omega's AgentWorkflowRunner at 2026-12-22T23:36:58.055Z
+  workflow run    workflow_run_a2ebca79-4383-4182-a31e-792913ad847a
+  phase           after_superstep, after superstep 2
+  steps finished  input, scan_changes, doc_brief
+  stopped inside  apply_doc_updates
+
+  AGENT WORK THE CHECKPOINT HOLDS:
+  doc-keeper (step `doc_brief`)
+    agent id        doc-keeper
+    answer on disk  895 characters, written by the process that is now dead
+    its summary     1 module(s) changed, 1 API change(s) recorded.
+    it worked out   fields_renamed in src/pricing.mjs: Every mention of the old field name has to become the new one.
+
+  STILL TO DO ON RESUME: test-mender
+```
+
+Pause there. That is an agent's reasoning, on disk, with its author's name on it, while the process
+that produced it no longer exists.
+
+**Then `npm run demo:plug -- resume`:**
+
+```
+  THE PASS FINISHED: succeeded
+  pages written   3
+  tests mended    6
+
+  the doc-keeper was asked again:  NO
+
+  The steps the restarted process ran:
+    apply_doc_updates superstep=3
+    find_affected_tests superstep=4
+    test_brief superstep=5
+    apply_test_updates superstep=6
+    commit_baseline superstep=7
+    final superstep=8
+```
+
+The step list is the proof that it carried on rather than started over: it begins at
+`apply_doc_updates`, the step the kill landed in — not at `input`. The doc-keeper's analysis came
+back from the checkpoint, the pages were written from it, and the test-mender then ran for the first
+time in the second process and mended six assertions. `the doc-keeper was asked again: NO` is
+checked against the resumed run's own log, not asserted.
+
+## Pulling the plug on the whole shift, on camera
 
 `npm run night:unattended` kills the shift for you at three in the morning. To do it by hand instead
 — which films better, because the kill visibly comes from you — start the shift with `npm run night`

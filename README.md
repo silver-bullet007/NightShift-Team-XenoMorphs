@@ -38,7 +38,7 @@ mid-call, and a nightly handover digest. It is where the durability patterns her
 | The agents run on Omega | `src/*/workflow.mjs` — `defineWorkflow`, `agentStep`, `toolStep` from `@future-agi/omega-core`, run by `AgentWorkflowRunner` |
 | The repository is connected to SonarQube, and the gate passes on `main` | the project page on SonarQube Cloud; `npm run lint` runs Sonar's own JavaScript rules locally, and the CI job can upload the analysis with coverage — see [SonarQube](#sonarqube) |
 | They work on their own for at least six hours, with a log to show it | `npm run night`, then `npm run night:report`; `npm run night:evidence` publishes that log, hours counted out of `steps.jsonl` |
-| It survives having the plug pulled | `npm run drill` — SIGKILL mid-step, restart, same run folder continued |
+| Stopped mid-job, the agents carry on rather than start over | `npm run demo:plug` — kill it yourself, then `-- show` reads the doc-keeper's answer out of Omega's checkpoint and `-- resume` finishes without asking it again |
 | The agents have real work to do | `npm run demo:day` — eight commits to [`sample-app/`](sample-app/README.md), then one keeper pass documents them and mends the tests they broke |
 | All of it, in three minutes | [`DEMO.md`](DEMO.md) |
 | None of it needs an API key | `npm run check` — 96 tests, keyless and offline |
@@ -504,7 +504,18 @@ the code.
 ```bash
 npm run drill            # the keepers: killed inside apply_doc_updates
 npm run drill watcher    # the watcher: killed inside stage_fix
+
+npm run demo:plug        # the same thing, but you do the killing
 ```
+
+`npm run demo:plug` is the one to put in front of a person. It runs a real pass over a copy of
+`sample-app/`, stops once the doc-keeper's work is checkpointed, and prints its own process id so
+somebody can kill it from another terminal. Then `npm run demo:plug -- show` reads Omega's
+`checkpoint.json` while that process is dead and prints **the agent's answer out of it** — its
+`agentId`, the length of what it wrote, the summary it reached, the API change it worked out — and
+`npm run demo:plug -- resume` finishes the pass and reports whether the doc-keeper was asked a second
+time. It was not: the resumed run's log starts at `apply_doc_updates`, the step the kill landed in,
+and the check is made against that log rather than claimed.
 
 It is a real drill, not a simulation of one. A child process runs the actual pipeline against a
 scratch checkout under `.nightshift/drill/`; the step named by `KEEPER_HANG_AT` never returns; the
