@@ -1,9 +1,10 @@
 /**
  * The night shift's supervisor: one process that holds the watch for a whole shift.
  *
- *   node src/nightshift/supervisor.mjs run .      hold the watch for NIGHTSHIFT_SESSION_HOURS
- *   node src/nightshift/supervisor.mjs report .   what the session did, and for how long
- *   node src/nightshift/supervisor.mjs status .   the session on disk right now
+ *   node src/nightshift/supervisor.mjs run .        hold the watch for NIGHTSHIFT_SESSION_HOURS
+ *   node src/nightshift/supervisor.mjs report .     what the session did, and for how long
+ *   node src/nightshift/supervisor.mjs evidence .   copy that log into the tracked evidence/ folder
+ *   node src/nightshift/supervisor.mjs status .     the session on disk right now
  *
  * A shift is a sequence of *duty cycles*. Each cycle ticks the keepers' overnight schedule — which
  * documents and mends whatever the day pushed, once the night hour has passed — and then runs the
@@ -354,8 +355,22 @@ export async function main(argv) {
     }
     return 0;
   }
+  if (command === "evidence") {
+    // `runs/` is gitignored, so the night's log stays on the host that ran it. This copies one shift
+    // into the tracked evidence/ folder, where it can be committed and read by somebody else.
+    const { exportShiftEvidence } = await import("./evidence.mjs");
+    const exported = exportShiftEvidence(projectDir, { overrides });
+    if (exported.reason !== undefined) {
+      console.error(exported.reason);
+      return 1;
+    }
+    console.log(`exported ${exported.sessionId} to ${exported.outDir}: ${exported.files.join(", ")}`);
+    console.log(`${exported.report.elapsedHours}h over ${exported.report.cycles} cycle(s), `
+      + `${exported.report.resumes} resume(s); commit that folder to publish the night.`);
+    return 0;
+  }
   if (command !== "run") {
-    console.error(`unknown command: ${command}. Use "run", "report" or "status".`);
+    console.error(`unknown command: ${command}. Use "run", "report", "evidence" or "status".`);
     return 64;
   }
 

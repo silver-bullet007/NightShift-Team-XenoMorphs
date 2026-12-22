@@ -24,6 +24,7 @@
     "watcher:reject": "node src/watcher/approve.mjs reject .",
     "shift": "node src/nightshift/supervisor.mjs run .",
     "shift:report": "node src/nightshift/supervisor.mjs report .",
+    "shift:evidence": "node src/nightshift/supervisor.mjs evidence .",
     "shift:status": "node src/nightshift/supervisor.mjs status .",
     "drill": "node scripts/pull-the-plug.mjs",
     "lint": "eslint src test scripts",

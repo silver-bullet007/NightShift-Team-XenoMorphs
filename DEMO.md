@@ -70,6 +70,7 @@ PASS: the restarted process continued …/runs/20261221T201444Z__keeper from app
 
 ```bash
 npm run shift:report
+npm run shift:evidence       # and commit evidence/<session>/ so the log is on GitHub too
 ```
 
 Point at `elapsedHours`, `cycles`, `resumes: 1` and `heldForSixHours: true`, then scroll the log it

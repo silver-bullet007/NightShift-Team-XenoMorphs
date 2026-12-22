@@ -7,11 +7,12 @@
  * clock instead of waiting. Runs with no API key and no network.
  */
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 import { KEEPER_SCHEDULE_FILE } from "../src/keeper/overnight.mjs";
+import { exportShiftEvidence } from "../src/nightshift/evidence.mjs";
 import { readSession, runSession, sessionReport, sessionStatus } from "../src/nightshift/supervisor.mjs";
 
 /** One simulated hour of shift, in the fake clock's milliseconds. */
@@ -121,6 +122,49 @@ describe("a shift whose process was killed halfway", () => {
     assert.equal(report.cycles, restarted.totalCycles);
     assert.ok(restarted.totalCycles > killed.totalCycles, "the restarted process did the rest of the work");
     assert.match(readFileSync(join(restarted.logDir, "run.log"), "utf8"), /session\.resumed/);
+  });
+});
+
+describe("handing the night's log to somebody else", () => {
+  let dir;
+  let clock;
+  let killed;
+  let restarted;
+  let exported;
+
+  before(async () => {
+    dir = createProject();
+    clock = fakeClock("2026-12-21T20:00:00Z");
+    killed = await shift(dir, clock, { maxCycles: 1 });
+    restarted = await shift(dir, clock);
+    exported = exportShiftEvidence(dir);
+  });
+
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("copies the shift out of the gitignored runs/ folder", () => {
+    assert.equal(exported.sessionId, restarted.sessionId);
+    assert.deepEqual(exported.files, ["report.md", "steps.jsonl"]);
+    assert.equal(existsSync(join(exported.outDir, "report.md")), true);
+  });
+
+  it("copies the machine-readable timeline verbatim", () => {
+    const original = readFileSync(join(restarted.logDir, "steps.jsonl"), "utf8");
+    assert.equal(readFileSync(join(exported.outDir, "steps.jsonl"), "utf8"), original);
+  });
+
+  it("states the hours, the cycles and the resume, with the log under them", () => {
+    const page = readFileSync(join(exported.outDir, "report.md"), "utf8");
+    assert.match(page, new RegExp(`# Shift ${killed.sessionId}`));
+    assert.match(page, /\| resumes after a kill \| 1 \|/);
+    assert.match(page, /session\.resumed/, "the log itself is in the page, not just the count");
+    assert.match(page, /ran for six hours or more \| \*\*no\*\*/, "a short test shift does not claim six hours");
+  });
+
+  it("says so when no shift has run here", () => {
+    const empty = createProject();
+    assert.match(exportShiftEvidence(empty).reason, /no shift/);
+    rmSync(empty, { recursive: true, force: true });
   });
 });
 

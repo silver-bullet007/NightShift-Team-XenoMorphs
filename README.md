@@ -37,7 +37,7 @@ mid-call, and a nightly handover digest. It is where the durability patterns her
 | --- | --- |
 | The agents run on Omega | `src/*/workflow.mjs` — `defineWorkflow`, `agentStep`, `toolStep` from `@future-agi/omega-core`, run by `AgentWorkflowRunner` |
 | The repository is connected to SonarQube, and the gate passes on `main` | `npm run lint` locally; `.github/workflows/ci.yml` runs `npm run sonar -- --wait` on every push to `main`, and fails the job when the gate fails |
-| They work on their own for at least six hours, with a log to show it | `npm run shift` then `npm run shift:report` — the hours are counted out of `runs/<session>/steps.jsonl` |
+| They work on their own for at least six hours, with a log to show it | `npm run shift`, then `npm run shift:report`; `npm run shift:evidence` publishes that log to `evidence/<session>/`, hours counted out of `steps.jsonl` |
 | It survives having the plug pulled | `npm run drill` — SIGKILL mid-step, restart, same run folder continued |
 | All of it, in three minutes | [`DEMO.md`](DEMO.md) |
 | None of it needs an API key | `npm run check` — 74 tests, keyless and offline |
@@ -297,6 +297,7 @@ npm run shift -- --hours 8 --interval 600
 npm run shift -- --handover         # hand the keepers their work on the first cycle
 npm run shift:status                # the shift on disk right now
 npm run shift:report                # what it did, and for how long
+npm run shift:evidence              # copy that log into evidence/, where it can be committed
 ```
 
 Each **duty cycle** ticks the keepers' overnight schedule and then runs the watcher over the logs
@@ -313,6 +314,14 @@ Three properties make it a shift rather than a loop, and the suite asserts each:
   reads the failure out of this very log and raises it for the morning.
 - **Accountable.** `npm run shift:report` counts the hours out of the log rather than out of anyone's
   word: first entry, last entry, cycles, resumes, failures, and the incidents raised.
+
+`runs/` is gitignored — and so is every `*.log` — because one host's run log is evidence, not
+source. That is the right default until the morning you need to *show* the night: a reviewer reading
+this repository on GitHub cannot see a folder nobody pushed. `npm run shift:evidence` copies one
+shift into the tracked `evidence/<session>/` folder as `report.md` (the hours, the cycles, the
+resumes, and the whole human log inline) and `steps.jsonl` (the timeline, copied character for
+character, so nobody has to trust the summary). Commit that folder and the night is published with
+the code.
 
 ```json
 {
@@ -470,6 +479,7 @@ src/
     tools.mjs, config.mjs, offline-replies.mjs
   nightshift/
     supervisor.mjs          the shift: duty cycles, the session, and the hours on record
+    evidence.mjs            one shift's log, copied out of runs/ into the tracked evidence/ folder
   lib/
     checkpoint-store.mjs    the write-through checkpoint store both pipelines share
     json-text.mjs, jsonl.mjs
