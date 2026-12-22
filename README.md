@@ -39,8 +39,60 @@ mid-call, and a nightly handover digest. It is where the durability patterns her
 | The repository is connected to SonarQube, and the gate passes on `main` | `npm run lint` locally; `.github/workflows/ci.yml` runs `npm run sonar -- --wait` on every push to `main`, and fails the job when the gate fails |
 | They work on their own for at least six hours, with a log to show it | `npm run shift`, then `npm run shift:report`; `npm run shift:evidence` publishes that log to `evidence/<session>/`, hours counted out of `steps.jsonl` |
 | It survives having the plug pulled | `npm run drill` — SIGKILL mid-step, restart, same run folder continued |
+| The agents have real work to do | `npm run demo:day` — four commits to [`sample-app/`](sample-app/README.md), then one keeper pass documents them and mends the tests they broke |
 | All of it, in three minutes | [`DEMO.md`](DEMO.md) |
-| None of it needs an API key | `npm run check` — 74 tests, keyless and offline |
+| None of it needs an API key | `npm run check` — 78 tests, keyless and offline |
+
+---
+
+## Something for them to work on
+
+Agents that keep documentation and tests current need a codebase that actually changes, so this
+repository carries one: [`sample-app/`](sample-app/README.md), a small ordering service with a
+product catalogue, pricing rules, invoices and a nightly batch run. It is not part of the agents —
+it is what they work *on*.
+
+`scripts/day-of-pushes.mjs` replays a day over it as **four real commits**, each chosen because it
+forces a different kind of work:
+
+| push | what the keepers' symbol reader sees | what it makes somebody do |
+| --- | --- | --- |
+| Add express shipping | `new_module (3 exports)` | a page that does not exist yet |
+| Express the tax rate as a percentage | `fields_renamed (taxRate -> taxPercent)` | mend every test that named the old key — **and one caller the refactor forgot** |
+| Charge shipping on the order total | `params ((order, rules) -> (order, rules, shippingPence))` | a changed call in each pricing test |
+| Drop the deprecated `priceOf` helper | `exports_removed (priceOf)` | a test that imports something gone |
+
+The second push is the one that closes the loop. It renames the rule in `pricing.mjs` and leaves
+`invoice.mjs` still asking for `taxRate` — exactly as a real refactor forgets a caller. `invoice.mjs`
+checks every rule it needs *by name* before using it, so the program does not quietly invoice `NaN`:
+it throws `pricing rule taxRate is missing from the defaults`, and `service.mjs` records that against
+the operation that threw, in the same step log the watcher reads. **That is where the incident comes
+from** — a program genuinely breaking, not a failure anybody staged.
+
+```bash
+node src/keeper/overnight.mjs init sample-app
+npm run demo:keeper     # last night: the keepers catch up with the app as it stands
+npm run demo:day        # the day's four pushes, committed
+npm run demo:keeper     # tonight: document the changes, mend the tests
+npm run demo:test       # the app's suite — the mended assertions, and what is now genuinely broken
+npm run demo:orders     # the batch fails on every order
+npm run demo:watcher    # that failure, triaged and drafted
+npm run demo:review     # what is waiting for you
+```
+
+The catch-up pass is not optional, and `demo:day` refuses to run without it: with no baseline the
+keepers read every module as new, and a new module forces no test to be mended — which is half the
+point. One run of the chain above produced, with no model and no network:
+
+```
+tonight:  changed: src/shipping.mjs, src/catalog.mjs, src/pricing.mjs
+          docs written: 5, tests edited: 6
+watcher:  incident 20261222T172201Z__b82f0a95eda0 (medium), sonar check of the draft: passed
+          suspects: src/invoice.mjs, src/service.mjs
+```
+
+Six edits across two test files, every one of them a `taxRate` → `taxPercent` call site; the value
+judgements beside them were left alone, which is the test-mender behaving as documented.
 
 ---
 

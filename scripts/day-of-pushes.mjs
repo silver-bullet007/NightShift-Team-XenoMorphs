@@ -20,6 +20,8 @@
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
+import { baselineFile } from "../src/keeper/changes.mjs";
+import { KEEPER_DEFAULTS } from "../src/keeper/config.mjs";
 import { diffModule, summarizeModule } from "../src/keeper/symbols.mjs";
 
 /** The checkout the day is pushed to, relative to this repository. */
@@ -128,7 +130,9 @@ export const PUSHES = Object.freeze([
 function readApp(root, path, staged) {
   if (staged.has(path)) return staged.get(path);
   const full = join(root, path);
-  return existsSync(full) ? readFileSync(full, "utf8") : undefined;
+  // Read with one line ending, whatever the checkout wrote: a snippet this script quotes with \n
+  // would otherwise miss a file a CRLF checkout handed back, and the push would look already applied.
+  return existsSync(full) ? readFileSync(full, "utf8").replaceAll("\r\n", "\n") : undefined;
 }
 
 /** Apply one edit to a file's text. The snippet has to be there, and has to be there once. */
@@ -243,6 +247,16 @@ export function main(argv) {
   const root = resolve(process.cwd(), APP_DIR);
   if (!existsSync(root)) {
     console.error(`${APP_DIR}/ is not here; run this from the repository root.`);
+    return 1;
+  }
+  // Without a baseline the keepers have never caught up with the app, so tonight's pass would read
+  // every module as new — and a new module forces no test to be mended, which is half the demo.
+  if (!existsSync(baselineFile(join(root, KEEPER_DEFAULTS.stateDir))) && !argv.includes("--force")) {
+    console.error(`the keepers have never caught up with ${APP_DIR}/, so they would see the whole app as new`);
+    console.error("and have no test to mend. Run last night's catch-up pass first:");
+    console.error("  node src/keeper/overnight.mjs init sample-app");
+    console.error("  npm run demo:keeper");
+    console.error("Then run this again, or pass --force to push the day anyway.");
     return 1;
   }
 

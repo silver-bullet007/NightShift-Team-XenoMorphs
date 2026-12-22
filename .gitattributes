@@ -1,0 +1,12 @@
+# One line ending everywhere, in the repository and in every working tree.
+#
+# The agents read a file, quote an exact snippet of it, and replace that snippet — so a checkout that
+# rewrites LF as CRLF makes every multi-line snippet in a script or an agent's draft miss, which is a
+# confusing way to find out about line endings. Normalizing here is cheaper than defending against it
+# in each tool.
+* text=auto eol=lf
+
+# Not text: leave them alone.
+*.png binary
+*.jpg binary
+*.ico binary

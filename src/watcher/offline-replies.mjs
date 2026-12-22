@@ -26,7 +26,7 @@ const SEVERITY_BY_KIND = Object.freeze({
 const MEANING = Object.freeze({
   "workflow.failed": "the whole pass stopped here and kept nothing",
   "run.finished": "the pass ended in failure",
-  "workflow.step.failed": "this step failed; the pass left a checkpoint to continue from",
+  "workflow.step.failed": "this step threw; a checkpointed pass resumes from it, a batch run records it and goes on",
   "log.line": "an application log reported a failure outside the agents' own steps"
 });
 
@@ -66,7 +66,7 @@ export function offlineIncidentNote(brief) {
       ...(suspects.length === 0
         ? ["The evidence names no source file; read the run folder named in each finding."]
         : [`Read ${suspects.join(", ")} against the failing step.`]),
-      "Run `npm run keeper:status` to see whether a pass is still pending.",
+      "Check the keepers' schedule status for the watched checkout, in case a pass is still pending.",
       "The drafted fix below is a reproduction, not a repair: a keyless run cannot write the repair."
     ]
   };
