@@ -29,19 +29,28 @@ const REACH_TIMEOUT_MS = 60_000;
 /** How often it looks at the checkpoint while waiting. */
 const POLL_MS = 150;
 
-/** The two pipelines the drill can pull the plug on. */
+/**
+ * The two pipelines the drill can pull the plug on.
+ *
+ * `agents` names the agent steps of each pipeline, so the drill can say plainly whose work the
+ * checkpoint was holding when the plug came out. That matters: the question a reviewer asks is not
+ * whether a program restarts, but whether the *agents'* work survives — and a step id like
+ * `doc_brief` does not say "the doc-keeper had already decided the pages" unless something says so.
+ */
 const TARGETS = Object.freeze({
   keeper: {
     script: join("src", "keeper", "run.mjs"),
     hangVariable: "KEEPER_HANG_AT",
     hangAt: "apply_doc_updates",
-    stateDir: join(".nightshift", "keeper")
+    stateDir: join(".nightshift", "keeper"),
+    agents: { doc_brief: "doc-keeper", test_brief: "test-mender" }
   },
   watcher: {
     script: join("src", "watcher", "run.mjs"),
     hangVariable: "WATCHER_HANG_AT",
     hangAt: "stage_fix",
-    stateDir: join(".nightshift", "watcher")
+    stateDir: join(".nightshift", "watcher"),
+    agents: { triage_brief: "incident-analyst", fix_brief: "fix-drafter" }
   }
 });
 
@@ -125,6 +134,11 @@ async function drill(name) {
   const { logDir } = readCheckpoint(stateDir);
 
   console.log(`reached ${target.hangAt}: completed [${checkpoint.completedNodeIds.join(", ")}]`);
+  const named = (ids) => ids.map((id) => `${target.agents[id]} (${id})`).join(", ");
+  const ran = named(checkpoint.completedNodeIds.filter((id) => target.agents[id] !== undefined));
+  const left = named(Object.keys(target.agents).filter((id) => !checkpoint.completedNodeIds.includes(id)));
+  console.log(`  agent work the checkpoint holds: ${ran === "" ? "none yet" : ran}`);
+  console.log(`  agent work the restart must still do: ${left === "" ? "none; every agent had finished" : left}`);
   console.log(`pulling the plug (SIGKILL ${first.pid}) \u2014 no handler, no cleanup, no flush`);
   first.kill("SIGKILL");
   const killed = await finishPass(first);

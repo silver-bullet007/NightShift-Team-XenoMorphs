@@ -469,11 +469,19 @@ which no handler of ours can intercept. A second process is started with the han
 
 ```
 reached apply_doc_updates: completed [input, scan_changes, doc_brief]
-pulling the plug (SIGKILL 27420) — no handler, no cleanup, no flush
+  agent work the checkpoint holds: doc-keeper (doc_brief)
+  agent work the restart must still do: test-mender (test_brief)
+pulling the plug (SIGKILL 27060) — no handler, no cleanup, no flush
 checkpoint on disk: phase=after_superstep superstep=2 next=[apply_doc_updates]
 starting it again, with the hang removed
-PASS: the restarted process continued …/runs/20261221T201444Z__keeper from apply_doc_updates and finished.
+PASS: the restarted process continued …/runs/20261222T222146Z__keeper from apply_doc_updates and finished.
 ```
+
+The two indented lines are the point of the drill. **It is the agents' work that survives**, not
+merely a process: the doc-keeper had already decided the pages when the plug came out, the restarted
+process wrote them from that restored decision rather than asking again, and the test-mender then ran
+for the first time in the second process. The kill lands at `apply_doc_updates` for exactly that
+reason — between one agent's work and the next's.
 
 The log it prints is one folder, before and after the kill: the steps the first process finished, the
 `run.resumed` line, and the remaining steps the second one ran.
