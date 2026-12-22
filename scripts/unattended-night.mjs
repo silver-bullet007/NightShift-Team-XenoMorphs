@@ -27,6 +27,7 @@
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { flagValue, numberFlag, positionals } from "../src/lib/cli-args.mjs";
 
 /** The checkout the shift watches, and the pipeline it drives. */
 const DEFAULT_TARGET = "sample-app";
@@ -59,17 +60,8 @@ const MID_CYCLE = /^(traffic|duty)\./;
 /** A log entry counts as "now" only if it was written this recently. */
 const FRESH_MS = 20_000;
 
-/** One flag's value from the command line. */
-function flagValue(argv, name) {
-  const index = argv.indexOf(`--${name}`);
-  return index === -1 ? undefined : argv[index + 1];
-}
-
-/** One flag's value as a number, or `fallback` when it is absent or not a number. */
-function numberFlag(argv, name, fallback) {
-  const parsed = Number.parseFloat(flagValue(argv, name) ?? "");
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
-}
+/** The flags that take a value, so their values are not mistaken for the watched directory. */
+const VALUE_FLAGS = Object.freeze(["hours", "interval", "kill-after", "restart-after", "transcript"]);
 
 /** The shift's own step log for this session, or undefined before the first line is written. */
 function sessionSteps(target) {
@@ -237,7 +229,7 @@ async function night(target, options) {
 }
 
 const argv = process.argv.slice(2);
-const target = resolve(argv.find((arg) => !arg.startsWith("--")) ?? DEFAULT_TARGET);
+const target = resolve(positionals(argv, VALUE_FLAGS)[0] ?? DEFAULT_TARGET);
 const hours = numberFlag(argv, "hours", DEFAULT_HOURS);
 const options = {
   hours,

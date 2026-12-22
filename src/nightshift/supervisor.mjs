@@ -24,6 +24,7 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { flagValue, positionals } from "../lib/cli-args.mjs";
 import { isMain, readJsonLines } from "../lib/jsonl.mjs";
 import { keeperConfig, loadKeeperEnv } from "../keeper/config.mjs";
 import { openRunLog, readRunLogLines, stepsFile } from "../keeper/journal.mjs";
@@ -295,6 +296,9 @@ export async function runSession(
     cyclesSoFar: session.cycles,
     watching: config.root,
     traffic: config.traffic,
+    // The id of the process writing these lines. Two different ids either side of a `session.resumed`
+    // line is what shows the shift was carried on by a different process, rather than merely paused.
+    pid: process.pid,
     model: modelLabel()
   });
   ensureSchedule(projectDir, log);
@@ -414,11 +418,8 @@ export function sessionStatus(projectDir = ".", { overrides = {}, clock = () => 
   };
 }
 
-/** One flag's value from the command line: `--hours 6`. */
-function flagValue(argv, name) {
-  const index = argv.indexOf(`--${name}`);
-  return index === -1 ? undefined : argv[index + 1];
-}
+/** The flags that take a value, so their values are not mistaken for the command or directory. */
+const VALUE_FLAGS = Object.freeze(["hours", "interval", "push-every", "cycles"]);
 
 /** The overrides the command line pins. */
 function cliOverrides(argv) {
@@ -437,8 +438,7 @@ function cliOverrides(argv) {
 
 /** The CLI: `run`, `report` and `status`. */
 export async function main(argv) {
-  const positional = argv.filter((arg) => !arg.startsWith("--"));
-  const [command = "run", projectDir = "."] = positional;
+  const [command = "run", projectDir = "."] = positionals(argv, VALUE_FLAGS);
   const overrides = cliOverrides(argv);
 
   if (command === "status") {
@@ -474,6 +474,16 @@ export async function main(argv) {
   }
 
   const cycles = flagValue(argv, "cycles");
+  // Printed before the first cycle, because somebody who means to pull this shift's plug needs to
+  // know which process to kill, and reading it out of a log while hunting for it is no help.
+  const rule = "=".repeat(72);
+  console.log(rule);
+  console.log(`  THE SHIFT IS RUNNING.   process id ${process.pid}`);
+  console.log("  To pull its plug, from another terminal:");
+  console.log(`      taskkill /F /PID ${process.pid}      (Windows)`);
+  console.log(`      kill -9 ${process.pid}               (macOS, Linux)`);
+  console.log("  Then start it again with the same command, and it rejoins this same shift.");
+  console.log(rule);
   const result = await runSession(projectDir, {
     overrides,
     forceFirstTick: argv.includes("--handover"),

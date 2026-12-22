@@ -38,6 +38,7 @@
     "demo:test": "node --test \"sample-app/test/*.test.mjs\"",
     "demo:watcher": "node src/watcher/run.mjs run sample-app",
     "demo:review": "node src/watcher/approve.mjs list sample-app",
+    "demo:plug": "node scripts/live-plug-demo.mjs",
     "lint": "eslint src test scripts sample-app",
     "coverage": "node scripts/coverage.mjs",
     "sonar": "node scripts/sonar.mjs",
