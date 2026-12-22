@@ -8,17 +8,22 @@ only thing that has to be prepared in advance is the six-hour shift, because it 
 ```bash
 npm install
 
-# The codebase the agents work on, brought to a state where the day's pushes mean something.
+# The codebase the agents work on, brought to a state where the night's pushes mean something.
 node src/keeper/overnight.mjs init sample-app
-npm run demo:keeper          # last night: the keepers catch up with sample-app as it stands
+npm run demo:keeper          # the keepers catch up with sample-app as it stands
 
-npm run keeper:init          # anchors this repository's own schedule at the last night hour
-npm run shift                # leave it running: six hours, one duty cycle every five minutes
+npm run night                # leave it running: six hours, generating its own work
 ```
 
-Leave the shift running overnight in its own terminal (or `nohup npm run shift &`). In the middle of
-it, kill that terminal and start `npm run shift` again — that single act gives you both the six-hour
-log *and* the resume in it, and `shift:report` will show `resumes: 1` with the end time unmoved.
+Leave it running overnight in its own terminal (or `nohup npm run night &`). It commits one change to
+`sample-app/` roughly every 45 minutes, runs that program every five, documents what it pushed and
+mends the tests — and triages the failures its own pushes cause. **In the middle of it, kill that
+terminal and start `npm run night` again**: that single act gives you both the six-hour log *and* the
+resume in it, and `night:report` will show `resumes: 1` with the end time unmoved.
+
+In the morning you will have: eight commits you did not make, pages and test edits sitting
+uncommitted in the working tree, two or three incidents awaiting approval, and one log spanning the
+night.
 
 Set the two repository settings so the quality gate has run on `main` at least once: the secret
 `SONAR_TOKEN` and the variable `SONAR_ORGANIZATION` (Settings → Secrets and variables → Actions).
@@ -34,43 +39,43 @@ One sentence over the diagram at the top of `README.md`:
 > Developers push all day. Overnight, four Omega agents keep the documentation and the unit tests in
 > step with the code, and report their own failures to you in the morning.
 
-### 0:20 — a day of pushes (25s)
+### 0:20 — what happened while you slept (25s)
 
 ```bash
-npm run demo:day              # four real commits to sample-app/
-git log --oneline -4          # the day, as a team pushed it
+git log --oneline -9          # commits you did not make, timestamped through the night
+git status --short            # and what the agents wrote about them, still uncommitted
 ```
 
-It prints what the keepers' own symbol reader sees in each push. Read one line out:
-`fields_renamed (taxRate -> taxPercent)`. Say that this is the change a unit test cannot survive.
+Say the split out loud: **`git log` is what the shift pushed, `git status` is what the agents did
+about it** — pages under `sample-app/docs/`, and edits to tests the pushes broke. A push commits only
+its own files, so the two never get mixed up.
 
-### 0:45 — the keepers work the night (30s)
+### 0:45 — the documentation and the tests kept up (30s)
 
 ```bash
-npm run demo:keeper           # tonight's pass: document the changes, mend the tests
+cat sample-app/docs/modules/shipping.md     # a module that did not exist last night
 git diff --stat -- sample-app/test
 git diff -- sample-app/test/pricing.test.mjs
 ```
 
-`docs written: 5, tests edited: 6`. Scroll the diff: every edit is a `taxRate` → `taxPercent` call
-site, and the assertions *beside* them are untouched — the test-mender leaves a judgement call
-unresolved rather than guessing. Point at `sample-app/docs/modules/shipping.md`, a page for a module
-that did not exist this morning.
+Scroll the diff: every edit is a `taxRate` → `taxPercent` call site, and the assertions *beside* them
+are untouched — the test-mender mends what the rename forces and leaves a judgement call for a
+person rather than guessing at it.
 
-### 1:15 — the program breaks, and the watcher reports it (35s)
+### 1:15 — the program broke, and the watcher reported it (35s)
 
 ```bash
-npm run demo:orders           # the nightly batch
+grep -n "traffic.batch\|duty.watcher" sample-app/runs/*__session/run.log | head -20
 ```
 
-It fails on all three orders: `pricing rule taxRate is missing from the defaults`. Say what that is —
-the refactor renamed the rule and forgot `invoice.mjs`. Nobody staged this failure.
+The night's arc in one screen: `healthy=true` until the rename push lands, `failures=3` after it, and
+the watcher raising it a minute later. Say what the failure is — the refactor renamed a pricing rule
+and forgot `invoice.mjs`. Nobody staged it.
 
 ```bash
-npm run demo:watcher          # reads the log that batch just wrote
+npm run demo:review           # what is waiting for you
 cat sample-app/incidents/*/note.md
 cat sample-app/incidents/*/review.md
-npm run demo:review
 ```
 
 The note names `src/invoice.mjs` first — the file actually responsible. Then the line that matters:
@@ -94,13 +99,14 @@ PASS: the restarted process continued …/runs/20261221T201444Z__keeper from app
 ### 2:25 — six hours, unattended (20s)
 
 ```bash
-npm run shift:report
-npm run shift:evidence       # and commit evidence/<session>/ so the log is on GitHub too
+npm run night:report
+npm run night:evidence       # and commit evidence/<session>/ so the log is on GitHub too
 ```
 
-Point at `elapsedHours`, `cycles`, `resumes: 1` and `heldForSixHours: true`, then scroll the log it
-prints underneath: `session.started`, the duty cycles, `session.resumed` where you killed it, and
-`session.finished`. The hours are counted out of the log, not asserted.
+Point at `elapsedHours`, `cycles`, `resumes: 1`, `heldForSixHours: true`, and the `pushes` list with
+its commit SHAs. Then scroll the log it prints underneath: `session.started`, the duty cycles,
+`session.resumed` where you killed it, and `session.finished`. The hours are counted out of the log,
+not asserted.
 
 ### 2:45 — the quality gate (10s)
 
@@ -111,7 +117,7 @@ so a failing gate fails the build.
 ### 2:55 — close (5s)
 
 ```bash
-npm run check                 # lint, then 78 tests — no API key, no network
+npm run check                 # lint, then 96 tests — no API key, no network
 ```
 
 ---
@@ -126,10 +132,19 @@ git diff -- sample-app/test                  # read it before it becomes history
 
 ## Starting over
 
-The day is four commits and the night writes into ignored folders, so a second take is:
+The night leaves eight commits and writes the rest into ignored folders, so a second take is:
 
 ```bash
-git reset --hard <the commit before demo:day>
+git reset --hard <the commit before the night started>
 git clean -fdx -- sample-app
 node src/keeper/overnight.mjs init sample-app && npm run demo:keeper
+```
+
+## If the six hours are not an option
+
+The same chain runs in about two minutes, compressed, and leaves the same artefacts — only the
+`elapsedHours` differ:
+
+```bash
+npm run night -- --hours 0.05 --interval 10 --no-commit
 ```

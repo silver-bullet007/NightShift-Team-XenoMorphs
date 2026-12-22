@@ -7,9 +7,12 @@
  * invoiced, so whatever runs it on a timer sees a bad batch. The incident watcher reads that same
  * folder and raises what went wrong as an incident for the morning.
  */
-import { fileURLToPath } from "node:url";
-import { isMain } from "../../src/lib/jsonl.mjs";
+import { argv } from "node:process";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { processBatch } from "./service.mjs";
+
+/** Whether this module was started directly, rather than imported by something else. */
+const startedDirectly = () => argv[1] !== undefined && import.meta.url === pathToFileURL(argv[1]).href;
 
 /** The night's orders. A fixed batch, so two runs are comparable. */
 export const ORDERS = Object.freeze([
@@ -21,7 +24,7 @@ export const ORDERS = Object.freeze([
 /** The run folder the batch writes into: `sample-app/runs/`. */
 export const runsDir = () => fileURLToPath(new URL("../runs", import.meta.url));
 
-if (isMain(import.meta.url)) {
+if (startedDirectly()) {
   const result = processBatch(ORDERS, { runsDir: runsDir() });
   console.log(`priced ${result.orders} order(s); log: ${result.log}`);
   for (const failure of result.failures) {

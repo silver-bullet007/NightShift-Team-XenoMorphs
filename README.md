@@ -37,11 +37,11 @@ mid-call, and a nightly handover digest. It is where the durability patterns her
 | --- | --- |
 | The agents run on Omega | `src/*/workflow.mjs` — `defineWorkflow`, `agentStep`, `toolStep` from `@future-agi/omega-core`, run by `AgentWorkflowRunner` |
 | The repository is connected to SonarQube, and the gate passes on `main` | `npm run lint` locally; `.github/workflows/ci.yml` runs `npm run sonar -- --wait` on every push to `main`, and fails the job when the gate fails |
-| They work on their own for at least six hours, with a log to show it | `npm run shift`, then `npm run shift:report`; `npm run shift:evidence` publishes that log to `evidence/<session>/`, hours counted out of `steps.jsonl` |
+| They work on their own for at least six hours, with a log to show it | `npm run night`, then `npm run night:report`; `npm run night:evidence` publishes that log, hours counted out of `steps.jsonl` |
 | It survives having the plug pulled | `npm run drill` — SIGKILL mid-step, restart, same run folder continued |
 | The agents have real work to do | `npm run demo:day` — four commits to [`sample-app/`](sample-app/README.md), then one keeper pass documents them and mends the tests they broke |
 | All of it, in three minutes | [`DEMO.md`](DEMO.md) |
-| None of it needs an API key | `npm run check` — 78 tests, keyless and offline |
+| None of it needs an API key | `npm run check` — 96 tests, keyless and offline |
 
 ---
 
@@ -52,27 +52,34 @@ repository carries one: [`sample-app/`](sample-app/README.md), a small ordering 
 product catalogue, pricing rules, invoices and a nightly batch run. It is not part of the agents —
 it is what they work *on*.
 
-`scripts/day-of-pushes.mjs` replays a day over it as **four real commits**, each chosen because it
-forces a different kind of work:
+The day's pushes live in `src/nightshift/pushes.mjs` as **eight real commits**, each chosen because
+it forces a different kind of work. `npm run demo:day` applies the lot at once; a shift applies them
+one at a time across the night.
 
 | push | what the keepers' symbol reader sees | what it makes somebody do |
 | --- | --- | --- |
 | Add express shipping | `new_module (3 exports)` | a page that does not exist yet |
 | Express the tax rate as a percentage | `fields_renamed (taxRate -> taxPercent)` | mend every test that named the old key — **and one caller the refactor forgot** |
 | Charge shipping on the order total | `params ((order, rules) -> (order, rules, shippingPence))` | a changed call in each pricing test |
+| Offer gift wrapping | `fields_added (giftWrapPence)` | a new rule to document beside the others |
+| Print the currency symbol on every invoice | a modified module | **a second rule the invoice insists on and nobody added** |
 | Drop the deprecated `priceOf` helper | `exports_removed (priceOf)` | a test that imports something gone |
+| Say what `weightOf` weighs and in what | `exports_removed (weightOf)`, `exports_added (orderWeightGrams)` | a rename to carry into the tests that call it |
+| Ask the pricing rules for the names they have | `fields_added (symbol)` | **the repair: every order can be invoiced again** |
 
 The second push is the one that closes the loop. It renames the rule in `pricing.mjs` and leaves
 `invoice.mjs` still asking for `taxRate` — exactly as a real refactor forgets a caller. `invoice.mjs`
 checks every rule it needs *by name* before using it, so the program does not quietly invoice `NaN`:
 it throws `pricing rule taxRate is missing from the defaults`, and `service.mjs` records that against
 the operation that threw, in the same step log the watcher reads. **That is where the incident comes
-from** — a program genuinely breaking, not a failure anybody staged.
+from** — a program genuinely breaking, not a failure anybody staged. Push 5 makes the same failure
+name two missing rules, which is a different error and therefore a second incident; push 8 repairs
+both, so the night ends with the program healthy.
 
 ```bash
 node src/keeper/overnight.mjs init sample-app
 npm run demo:keeper     # last night: the keepers catch up with the app as it stands
-npm run demo:day        # the day's four pushes, committed
+npm run demo:day        # the day's eight pushes, committed
 npm run demo:keeper     # tonight: document the changes, mend the tests
 npm run demo:test       # the app's suite — the mended assertions, and what is now genuinely broken
 npm run demo:orders     # the batch fails on every order
@@ -344,17 +351,54 @@ night, the interruption included. `runs/last-run.json` always points at the newe
 Cron is enough for one night's pass. A *shift* is one process that stays up and keeps working:
 
 ```bash
-npm run shift                       # six hours, one duty cycle every five minutes
-npm run shift -- --hours 8 --interval 600
-npm run shift -- --handover         # hand the keepers their work on the first cycle
-npm run shift:status                # the shift on disk right now
-npm run shift:report                # what it did, and for how long
-npm run shift:evidence              # copy that log into evidence/, where it can be committed
+npm run night                       # six hours over sample-app, generating its own work
+npm run night -- --hours 8 --interval 600
+npm run night:status                # the shift on disk right now
+npm run night:report                # what it did, and for how long
+npm run night:evidence              # copy that log into evidence/, where it can be committed
+
+npm run shift                       # the same, watching this repository and generating nothing
 ```
 
 Each **duty cycle** ticks the keepers' overnight schedule and then runs the watcher over the logs
 that tick just wrote — in that order, so a keeper pass that failed at 02:15 is triaged in the same
 cycle rather than a night later. Between cycles the process sleeps.
+
+**The work is spaced, not continuous.** Six hours at five-minute cycles is ~72 short cycles with
+gaps, and a cycle with nothing to do calls no model at all: a tick that is not due returns before any
+workflow starts, and a watcher pass with no new failure returns before its first agent step. What
+fills the six hours is the *span*, which is what the log has to show.
+
+### A night that gives itself something to do
+
+A shift that only watches a quiet repository logs 72 empty cycles. `--traffic` (what `npm run night`
+turns on) makes the night produce its own work, which is the point of having a
+[`sample-app/`](sample-app/README.md) at all. Each cycle:
+
+1. **commits one of the day's pushes** to the watched checkout — spread so the eight of them span the
+   whole shift, about one every 45 minutes at the default cadence;
+2. **runs that checkout's batch program**, which writes its own step log;
+3. ticks the keepers, who document the commit that just landed and mend the tests it broke;
+4. runs the watcher, which reads the log the program just wrote.
+
+So the night has an arc rather than a single event: the program is healthy, a push at ~00:45 renames
+a pricing rule and breaks it, a push at ~02:15 makes the invoice insist on a second rule and the
+failure names both, and the last push repairs it. Incidents appear when a *new kind* of failure
+arrives — `seen.json` means the same error is raised once, not once per batch run.
+
+```
+[…T23:00:02Z] traffic.planned pushesLeft=8/8 everyCycles=9 aboutEveryMinutes=45 roomForCycles=72
+[…T23:00:04Z] traffic.push cycle-1 push=1/8 message=Add express shipping commit=4f1c2ab changes=new_module(3 exports)
+[…T23:00:06Z] traffic.batch cycle-1 ran=true healthy=true failures=0
+[…T23:45:11Z] traffic.push cycle-10 push=2/8 message=Express the tax rate as a percentage commit=9bd30e7
+[…T23:45:14Z] traffic.batch cycle-10 ran=true healthy=false failures=3 error=FAILED SO-4401 at buildInvoice: …
+[…T23:45:22Z] duty.keeper cycle-10 outcome=ran pass=succeeded
+[…T23:45:29Z] duty.watcher cycle-10 status=succeeded signals=1 incident=…__b82f0a95eda0 check=passed
+```
+
+The commits are real commits, so `npm run night:report` lists them with their SHAs, and a rehearsal
+you do not want in the history is `--no-commit`. Git is resolved to an absolute path, never through
+`PATH`.
 
 Three properties make it a shift rather than a loop, and the suite asserts each:
 
@@ -531,6 +575,8 @@ src/
     tools.mjs, config.mjs, offline-replies.mjs
   nightshift/
     supervisor.mjs          the shift: duty cycles, the session, and the hours on record
+    traffic.mjs             the night's own commits, and the program it runs every cycle
+    pushes.mjs              the day's eight pushes, and what each gives the agents to do
     evidence.mjs            one shift's log, copied out of runs/ into the tracked evidence/ folder
   lib/
     checkpoint-store.mjs    the write-through checkpoint store both pipelines share
@@ -544,7 +590,9 @@ test/
   keeper.test.mjs           a field rename reaching docs and tests; the log; a SIGKILLed pass
   overnight.test.mjs        a day of pushes; missed nights; a night left unfinished
   watcher.test.mjs          a failed night triaged, drafted, checked, approved and rejected
-  supervisor.test.mjs       a shift held to its end, killed halfway, and one that kept throwing
+  supervisor.test.mjs       a shift held to its end, killed halfway, throwing, and making its own work
+  traffic.test.mjs          the day's pushes against the real app: it breaks, and then recovers
+sample-app/                 the ordering service the agents work on (its own README)
   crash-safe.test.mjs, nightly.test.mjs
 ```
 

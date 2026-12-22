@@ -55,6 +55,8 @@ export function renderEvidence(report, logLines) {
     row("duty cycles", report.cycles),
     row("resumes after a kill", report.resumes),
     row("failed half-cycles", report.failures),
+    row("commits the shift made", (report.pushes ?? []).length),
+    row("program runs", `${report.programRuns ?? 0} (${report.programFailures ?? 0} came back failing)`),
     row("incidents raised", report.incidents.length === 0 ? "none" : report.incidents.join(", ")),
     row("log entries", report.entries),
     "",
@@ -68,6 +70,19 @@ export function renderEvidence(report, logLines) {
     "A `session.resumed` line below is a process that was killed and started again: it rejoined this",
     "same shift, with the same end time and this same log folder.",
     "",
+    ...((report.pushes ?? []).length === 0
+      ? []
+      : [
+        "## The commits it made while it ran",
+        "",
+        ...report.pushes.map(
+          (push) => `- \`${push.commit ?? "uncommitted"}\` ${push.at} — ${push.message}`
+        ),
+        "",
+        "Each one is a real commit to the watched checkout, applied by the shift itself. The keeper half",
+        "of the next cycle documents it; where it broke the program, the watcher half raises that.",
+        ""
+      ]),
     "## The shift, as it was logged",
     "",
     "```",

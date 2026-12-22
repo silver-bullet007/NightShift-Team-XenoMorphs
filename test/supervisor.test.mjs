@@ -7,10 +7,11 @@
  * clock instead of waiting. Runs with no API key and no network.
  */
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 import { KEEPER_SCHEDULE_FILE } from "../src/keeper/overnight.mjs";
 import { exportShiftEvidence } from "../src/nightshift/evidence.mjs";
 import { readSession, runSession, sessionReport, sessionStatus } from "../src/nightshift/supervisor.mjs";
@@ -165,6 +166,55 @@ describe("handing the night's log to somebody else", () => {
     const empty = createProject();
     assert.match(exportShiftEvidence(empty).reason, /no shift/);
     rmSync(empty, { recursive: true, force: true });
+  });
+});
+
+describe("a shift that makes its own work", () => {
+  let dir;
+  let result;
+  let report;
+
+  before(async () => {
+    // The watched checkout is a copy of the real sample app, because the pushes are written against
+    // it and its program is the one a cycle runs.
+    dir = mkdtempSync(join(tmpdir(), "busy-shift-"));
+    const app = fileURLToPath(new URL("../sample-app", import.meta.url));
+    for (const part of ["src", "test"]) cpSync(join(app, part), join(dir, part), { recursive: true });
+
+    const clock = fakeClock("2026-12-22T22:00:00Z");
+    result = await runSession(dir, {
+      overrides: { durationMs: 3 * CYCLE_MS, intervalMs: CYCLE_MS, traffic: true, commit: false, pushEvery: 1 },
+      clock: clock.now,
+      sleep: clock.sleep
+    });
+    report = sessionReport(dir);
+  });
+
+  after(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("pushes a change of its own on every cycle it is due", () => {
+    assert.equal(result.totalCycles, 3);
+    assert.equal(report.pushes.length, 3, "three cycles, three commits-worth of change");
+    assert.equal(report.pushes[0].message, "Add express shipping");
+  });
+
+  it("runs the watched program every cycle, and records when it comes back failing", () => {
+    assert.equal(report.programRuns, 3);
+    assert.ok(report.programFailures >= 1, "the rename push breaks the program while the shift watches");
+  });
+
+  it("hands the keepers their work every cycle rather than once a night", () => {
+    const log = readFileSync(join(result.logDir, "run.log"), "utf8");
+    assert.equal(log.split("outcome=ran").length - 1, 3, "no cycle reports not_due");
+    assert.doesNotMatch(log, /outcome=not_due/);
+  });
+
+  it("documents what it pushed, in the same cycle it pushed it", () => {
+    assert.equal(existsSync(join(dir, "docs", "modules", "shipping.md")), true);
+  });
+
+  it("says in the log how the day was spread before the first push lands", () => {
+    assert.match(readFileSync(join(result.logDir, "run.log"), "utf8"), /traffic\.planned .*everyCycles=1/);
   });
 });
 

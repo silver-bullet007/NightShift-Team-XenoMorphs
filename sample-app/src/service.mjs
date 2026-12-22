@@ -11,7 +11,7 @@
  * and reports the run as failed at the end. A night of orders therefore leaves one log holding
  * everything that went wrong in it.
  */
-import { openRunLog } from "../../src/keeper/journal.mjs";
+import { openRunLog } from "./runlog.mjs";
 import { buildInvoice } from "./invoice.mjs";
 import { orderTotal } from "./pricing.mjs";
 

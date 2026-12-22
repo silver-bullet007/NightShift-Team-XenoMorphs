@@ -1,7 +1,8 @@
 /**
  * The night shift's supervisor: one process that holds the watch for a whole shift.
  *
- *   node src/nightshift/supervisor.mjs run .        hold the watch for NIGHTSHIFT_SESSION_HOURS
+ *   node src/nightshift/supervisor.mjs run <dir>    hold the watch for NIGHTSHIFT_SESSION_HOURS
+ *   ... run sample-app --traffic                    and generate the night's own commits and failures
  *   node src/nightshift/supervisor.mjs report .     what the session did, and for how long
  *   node src/nightshift/supervisor.mjs evidence .   copy that log into the tracked evidence/ folder
  *   node src/nightshift/supervisor.mjs status .     the session on disk right now
@@ -54,11 +55,17 @@ function positiveNumber(value, fallback) {
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+/** Read a boolean from the environment: `0`, `false`, `no` and `off` are false. */
+function flag(value, fallback) {
+  if (value === undefined || String(value).trim() === "") return fallback;
+  return !["0", "false", "no", "off"].includes(String(value).trim().toLowerCase());
+}
+
 /**
  * Resolve the supervisor's configuration.
  *
  * @param projectDir the checkout the night shift watches.
- * @param overrides values a caller (or a test) pins: `hours`, `intervalMs`, `stateDir`.
+ * @param overrides values a caller (or a test) pins: `hours`, `intervalMs`, `stateDir`, `traffic`.
  * @returns the resolved configuration.
  */
 export function supervisorConfig(projectDir = ".", overrides = {}) {
@@ -72,7 +79,20 @@ export function supervisorConfig(projectDir = ".", overrides = {}) {
     stateDir: overrides.stateDir ?? join(keeper.root, SUPERVISOR_STATE_DIR),
     hours,
     durationMs: overrides.durationMs ?? Math.round(hours * HOUR_MS),
-    intervalMs: overrides.intervalMs ?? Math.round(seconds * 1_000)
+    intervalMs: overrides.intervalMs ?? Math.round(seconds * 1_000),
+    /** Whether the shift generates its own commits and runs the watched program (see traffic.mjs). */
+    traffic: flag(overrides.traffic ?? env.NIGHTSHIFT_TRAFFIC, false),
+    /** Whether the push a cycle makes is committed, or only written. */
+    commit: flag(overrides.commit ?? env.NIGHTSHIFT_COMMIT, true),
+    /** How many cycles apart the pushes are; unset spreads them across the whole shift. */
+    pushEvery: overrides.pushEvery ?? Number.parseInt(env.NIGHTSHIFT_PUSH_EVERY ?? "", 10),
+    /**
+     * Whether every cycle hands the keepers their work, rather than waiting for the night hour.
+     *
+     * A shift generating its own pushes needs this: the schedule is due once a night, so without it
+     * the commits that land at 23:40 and 01:20 would both wait for one pass at 02:00.
+     */
+    busy: flag(overrides.busy ?? env.NIGHTSHIFT_BUSY, flag(overrides.traffic ?? env.NIGHTSHIFT_TRAFFIC, false))
   });
 }
 
@@ -119,12 +139,47 @@ async function duty(log, cycle, name, work) {
 }
 
 /**
- * One duty cycle: tick the keepers' overnight schedule, then watch the logs it wrote.
+ * The traffic half of a cycle: land a push, then run the watched program.
  *
- * The watcher runs second on purpose. It reads the step log of the pass that just finished, so a
- * keeper pass that failed at 02:15 is triaged in the same cycle rather than a night later.
+ * It goes first so the rest of the cycle has something to work on — the keepers document the commit
+ * that just landed, and the watcher reads the failure the program just wrote.
  */
-async function dutyCycle(projectDir, { log, cycle, force, overrides }) {
+async function trafficDuty(config, { log, cycle, spacing }) {
+  const { trafficCycle } = await import("./traffic.mjs");
+  /** How the program came back, in one word a log line can carry. */
+  const health = (batch) => {
+    if (!batch.ran) return "not run";
+    return batch.healthy ? "healthy" : `${batch.failures} failed`;
+  };
+  return duty(log, cycle, "traffic", () => {
+    const result = trafficCycle(config.root, {
+      stateDir: config.stateDir,
+      log,
+      cycle,
+      spacing,
+      commit: config.commit
+    });
+    return {
+      data: {
+        pushed: result.pushed?.message ?? "nothing this cycle",
+        ...(result.pushed?.commit === undefined ? {} : { commit: result.pushed.commit }),
+        program: health(result.batch),
+        pushesLeft: result.remaining
+      },
+      summary: { pushed: result.pushed?.message, commit: result.pushed?.commit, healthy: result.batch.healthy }
+    };
+  });
+}
+
+/**
+ * One duty cycle: generate the night's traffic, tick the keepers' schedule, then watch the logs.
+ *
+ * The watcher runs last on purpose. It reads the step logs the earlier halves just wrote, so a
+ * program that broke at 02:15 is triaged in the same cycle rather than a night later.
+ */
+async function dutyCycle(projectDir, { config, log, cycle, force, overrides, spacing }) {
+  const traffic = config.traffic ? await trafficDuty(config, { log, cycle, spacing }) : undefined;
+
   const keeper = await duty(log, cycle, "keeper", async () => {
     const tick = await overnightTick(projectDir, {
       force,
@@ -162,14 +217,35 @@ async function dutyCycle(projectDir, { log, cycle, force, overrides }) {
     };
   });
 
+  const parts = [traffic, keeper, watcher].filter((part) => part !== undefined);
   return {
     cycle,
+    traffic,
     keeper,
     watcher,
-    status: keeper.status === DUTY_STATUS.failed || watcher.status === DUTY_STATUS.failed
-      ? DUTY_STATUS.failed
-      : DUTY_STATUS.ran
+    status: parts.some((part) => part.status === DUTY_STATUS.failed) ? DUTY_STATUS.failed : DUTY_STATUS.ran
   };
+}
+
+/**
+ * Work out how far apart this shift's pushes go, and say so in the log before the first one lands.
+ *
+ * The room for cycles is counted from now to the end time, so a shift a restart rejoined spreads what
+ * is *left* of the day over what is left of the night rather than over the whole of it.
+ */
+async function planTraffic(config, { log, endsAt, at }) {
+  if (!config.traffic) return 1;
+  const { trafficPlan } = await import("./traffic.mjs");
+  const room = Math.max(1, Math.ceil((endsAt - at) / config.intervalMs));
+  const plan = trafficPlan(config.stateDir, room, config.pushEvery);
+  log.record("traffic.planned", undefined, {
+    pushesLeft: `${plan.remaining}/${plan.total}`,
+    everyCycles: plan.spacing,
+    aboutEveryMinutes: Math.round((plan.spacing * config.intervalMs) / 60_000),
+    roomForCycles: room,
+    commits: config.commit
+  });
+  return plan.spacing;
 }
 
 /** The session a shift starts, or the one a restart rejoins. */
@@ -217,18 +293,25 @@ export async function runSession(
     hours: session.hours,
     intervalSeconds: Math.round(session.intervalMs / 1_000),
     cyclesSoFar: session.cycles,
+    watching: config.root,
+    traffic: config.traffic,
     model: modelLabel()
   });
   ensureSchedule(projectDir, log);
 
   const endsAt = Date.parse(session.endsAt);
+  const spacing = await planTraffic(config, { log, endsAt, at: clock() });
   const cycles = [];
   while (clock() < endsAt && cycles.length < maxCycles) {
     const outcome = await dutyCycle(projectDir, {
+      config,
       log,
       cycle: session.cycles + 1,
-      force: forceFirstTick && cycles.length === 0,
-      overrides
+      // A shift that generates its own pushes hands the keepers their work every cycle: the schedule
+      // is due once a night, so otherwise every commit after the first would wait for one pass.
+      force: config.busy || (forceFirstTick && cycles.length === 0),
+      overrides,
+      spacing
     });
     cycles.push(outcome);
     session = writeSession(config.stateDir, {
@@ -286,6 +369,8 @@ export function sessionReport(projectDir = ".", { overrides = {}, dir } = {}) {
   const incidents = of("duty.watcher")
     .map((entry) => entry.data?.incident)
     .filter((incident) => incident !== undefined && incident !== "none");
+  const pushes = of("traffic.push");
+  const batches = of("traffic.batch").filter((entry) => entry.data?.ran === true);
 
   return {
     sessionId: session?.sessionId,
@@ -300,6 +385,15 @@ export function sessionReport(projectDir = ".", { overrides = {}, dir } = {}) {
     resumes: of("session.resumed").length,
     failures: of("duty.failed").length,
     incidents: [...new Set(incidents)],
+    /** The commits the shift itself made, in the order it made them. */
+    pushes: pushes.map((entry) => ({
+      at: entry.at,
+      message: entry.data?.message,
+      commit: entry.data?.commit
+    })),
+    /** How often the watched program ran, and how often it came back unhappy. */
+    programRuns: batches.length,
+    programFailures: batches.filter((entry) => entry.data?.healthy === false).length,
     entries: entries.length,
     /** The claim a shift log can actually support: it ran unattended for this long. */
     heldForSixHours: elapsedMs >= 6 * HOUR_MS
@@ -330,9 +424,14 @@ function flagValue(argv, name) {
 function cliOverrides(argv) {
   const hours = flagValue(argv, "hours");
   const interval = flagValue(argv, "interval");
+  const pushEvery = flagValue(argv, "push-every");
   return {
     ...(hours === undefined ? {} : { hours: Number(hours) }),
-    ...(interval === undefined ? {} : { intervalSeconds: Number(interval) })
+    ...(interval === undefined ? {} : { intervalSeconds: Number(interval) }),
+    ...(pushEvery === undefined ? {} : { pushEvery: Number.parseInt(pushEvery, 10) }),
+    ...(argv.includes("--traffic") ? { traffic: true } : {}),
+    ...(argv.includes("--busy") ? { busy: true } : {}),
+    ...(argv.includes("--no-commit") ? { commit: false } : {})
   };
 }
 
@@ -385,6 +484,8 @@ export async function main(argv) {
     `${result.completed ? "shift finished" : "shift paused"}: ${result.sessionId}, `
     + `${result.totalCycles} cycle(s) over ${hours}h (log: ${result.logDir})`
   );
+  const pushed = result.cycles.filter((cycle) => cycle.traffic?.pushed !== undefined).length;
+  if (pushed > 0) console.log(`pushed ${pushed} change(s) to ${projectDir} while it ran`);
   return 0;
 }
 
