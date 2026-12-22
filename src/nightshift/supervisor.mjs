@@ -249,6 +249,64 @@ async function planTraffic(config, { log, endsAt, at }) {
   return plan.spacing;
 }
 
+/**
+ * What a shift says about itself as it starts, for somebody watching the terminal.
+ *
+ * The distinction it draws is the whole point of a pulled plug: a restarted process either rejoins
+ * the shift that was already running — same id, same end time, same log, and a cycle count that
+ * carries on from where the kill left it — or it starts a new one. Everything here is read from the
+ * session on disk, so a viewer is being shown the state that survived, not a claim about it.
+ */
+function sessionBanner({ resumed, session, config }) {
+  const rule = "=".repeat(74);
+  const head = resumed
+    ? "  REJOINING THE SHIFT THAT WAS ALREADY RUNNING \u2014 this is not a new one."
+    : "  A NEW SHIFT STARTS HERE.";
+  const carriedOn = session.cycles === 0 ? "" : `, carrying on from ${session.cycles}`;
+  const next = `  next cycle    ${session.cycles + 1}${carriedOn}`;
+  return [
+    rule,
+    head,
+    "",
+    `  session       ${session.sessionId}`,
+    `  ends at       ${session.endsAt}   <- unchanged by a kill`,
+    `  cycles so far ${session.cycles}`,
+    next,
+    `  resumes       ${session.resumes}`,
+    `  log folder    ${session.logDir}`,
+    `  watching      ${config.root}`,
+    "",
+    `  THIS PROCESS IS ${process.pid}. To pull its plug, from another terminal:`,
+    `      taskkill /F /PID ${process.pid}      (Windows)`,
+    `      kill -9 ${process.pid}               (macOS, Linux)`,
+    "  Then run the same command again: it rejoins this shift at the next cycle.",
+    rule,
+    ""
+  ].join("\n");
+}
+
+/**
+ * One line per duty cycle, so the cycle numbers are visible while the shift runs.
+ *
+ * A viewer who saw `cycle 4` before the kill and `cycle 5` after the restart has watched the shift
+ * continue rather than begin again, which no amount of commentary establishes as well.
+ */
+function cycleLine(outcome) {
+  const at = new Date().toISOString().slice(11, 19);
+  const parts = [`cycle ${String(outcome.cycle).padStart(3)}`, at];
+  const traffic = outcome.traffic;
+  if (traffic !== undefined) {
+    if (traffic.status === DUTY_STATUS.failed) parts.push("traffic FAILED");
+    else {
+      parts.push(traffic.pushed === undefined ? "no push this cycle" : `pushed "${traffic.pushed}"`);
+      parts.push(traffic.healthy === false ? "program FAILING" : "program healthy");
+    }
+  }
+  parts.push(`keeper ${outcome.keeper.outcome ?? outcome.keeper.status}`);
+  if (outcome.watcher.incident !== undefined) parts.push(`incident ${outcome.watcher.incident}`);
+  return `  ${parts.join("  \u00b7  ")}`;
+}
+
 /** The session a shift starts, or the one a restart rejoins. */
 function openSession(config, { log, at, resumed, existing }) {
   if (resumed) return { ...existing, resumes: (existing.resumes ?? 0) + 1 };
@@ -276,7 +334,16 @@ function openSession(config, { log, at, resumed, existing }) {
  */
 export async function runSession(
   projectDir = ".",
-  { overrides = {}, clock = () => Date.now(), sleep = wait, maxCycles = Number.POSITIVE_INFINITY, forceFirstTick = false } = {}
+  {
+    overrides = {},
+    clock = () => Date.now(),
+    sleep = wait,
+    maxCycles = Number.POSITIVE_INFINITY,
+    forceFirstTick = false,
+    // What the shift says to whoever is watching. A test drives the shift with its own clock and
+    // wants no console of its own, so saying nothing is the default and the CLI opts in.
+    announce = () => {}
+  } = {}
 ) {
   loadKeeperEnv(projectDir);
   const config = supervisorConfig(projectDir, overrides);
@@ -301,6 +368,7 @@ export async function runSession(
     pid: process.pid,
     model: modelLabel()
   });
+  announce(sessionBanner({ resumed, session, config }));
   ensureSchedule(projectDir, log);
 
   const endsAt = Date.parse(session.endsAt);
@@ -329,6 +397,7 @@ export async function runSession(
       watcher: outcome.watcher.status,
       elapsedMinutes: Math.round((clock() - Date.parse(session.startedAt)) / 60_000)
     });
+    announce(cycleLine(outcome));
     const remaining = endsAt - clock();
     if (remaining <= 0 || cycles.length >= maxCycles) break;
     await sleep(Math.min(config.intervalMs, remaining));
@@ -474,19 +543,12 @@ export async function main(argv) {
   }
 
   const cycles = flagValue(argv, "cycles");
-  // Printed before the first cycle, because somebody who means to pull this shift's plug needs to
-  // know which process to kill, and reading it out of a log while hunting for it is no help.
-  const rule = "=".repeat(72);
-  console.log(rule);
-  console.log(`  THE SHIFT IS RUNNING.   process id ${process.pid}`);
-  console.log("  To pull its plug, from another terminal:");
-  console.log(`      taskkill /F /PID ${process.pid}      (Windows)`);
-  console.log(`      kill -9 ${process.pid}               (macOS, Linux)`);
-  console.log("  Then start it again with the same command, and it rejoins this same shift.");
-  console.log(rule);
   const result = await runSession(projectDir, {
     overrides,
     forceFirstTick: argv.includes("--handover"),
+    // Run from a terminal, the shift reports itself to that terminal: the banner that says whether
+    // it rejoined a shift, and one line per duty cycle.
+    announce: (text) => console.log(text),
     ...(cycles === undefined ? {} : { maxCycles: Number(cycles) })
   });
   const hours = (result.elapsedMs / HOUR_MS).toFixed(2);

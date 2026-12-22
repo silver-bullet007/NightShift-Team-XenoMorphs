@@ -32,6 +32,57 @@ Do not try to screen-record the six hours. Windows recorders stop when the sessi
 evidence a reviewer wants is the log, not six hours of a dark screen: `unattended-night.txt` holds
 the kill and the restart, and `npm run night:evidence` publishes the shift's own log.
 
+## Pulling the plug on camera, yourself
+
+`npm run night:unattended` kills the shift for you at three in the morning. To do it by hand instead
+— which films better, because the kill visibly comes from you — start the shift with `npm run night`
+and use two PowerShell windows. **Not Git Bash:** its `kill` uses MSYS process ids that do not match
+Windows ones, so the kill misses.
+
+The shift names itself before its first cycle, and then prints one line per duty cycle:
+
+```
+==========================================================================
+  A NEW SHIFT STARTS HERE.
+  session       20261223T230000Z__session
+  ends at       2026-12-24T05:00:00.000Z   <- unchanged by a kill
+  cycles so far 0
+  next cycle    1
+  resumes       0
+  THIS PROCESS IS 27416. To pull its plug, from another terminal:
+      taskkill /F /PID 27416      (Windows)
+==========================================================================
+  cycle   1  ·  23:00:06  ·  pushed "Add express shipping"  ·  program healthy  ·  keeper ran
+  cycle   2  ·  23:05:09  ·  no push this cycle  ·  program healthy  ·  keeper ran
+  cycle   3  ·  23:10:12  ·  no push this cycle  ·  program FAILING  ·  keeper ran
+  cycle   4  ·  23:15:16  ·  no push this cycle  ·  program FAILING  ·  incident 20261223T231516Z__b82f0a95
+```
+
+Let four or five cycles go by, kill it from the second window, and run `npm run night` again in the
+first. What the second process prints is the evidence:
+
+```
+==========================================================================
+  REJOINING THE SHIFT THAT WAS ALREADY RUNNING — this is not a new one.
+  session       20261223T230000Z__session        <- the same shift
+  ends at       2026-12-24T05:00:00.000Z         <- the kill did not move it
+  cycles so far 4
+  next cycle    5, carrying on from 4            <- not cycle 1
+  resumes       1
+  THIS PROCESS IS 2984.                          <- a different process
+==========================================================================
+  cycle   5  ·  23:21:23  ·  no push this cycle  ·  program FAILING  ·  keeper ran
+```
+
+Five lines matter, and they are the difference between restarting and continuing: the **session id**
+is the one from before, the **end time** has not moved, the **cycle count carries on** rather than
+returning to 1, **resumes** has gone up, and the **process id is a different one**. A process that
+had started afresh would show a new session, a new end time six hours later, and cycle 1.
+
+It is written down as well as shown. The same run folder holds both halves —
+`session.started … pid=27416 cyclesSoFar=0` and `session.resumed … pid=2984 cyclesSoFar=4` — and
+`npm run night:report` reads the hours and `resumes: 1` back out of it in the morning.
+
 In the morning you will have: eight commits you did not make, pages and test edits sitting
 uncommitted in the working tree, two or three incidents awaiting approval, and one log spanning the
 night.
