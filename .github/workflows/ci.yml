@@ -9,8 +9,15 @@
 # quality gate passes on main" a check somebody can point at instead of a claim.
 #
 # It needs two repository settings, neither of which belongs in this file:
-#   secrets.SONAR_TOKEN        an analysis token from SonarQube Cloud
-#   vars.SONAR_ORGANIZATION    the organization slug in https://sonarcloud.io/organizations/<slug>
+#   secrets.SONAR_TOKEN           an analysis token from SonarQube Cloud
+#   vars.SONAR_ORGANIZATION       the organization slug in https://sonarcloud.io/organizations/<slug>
+#   vars.SONAR_PROJECT_KEY        optional: the project key, when SonarQube Cloud gave the project a
+#                                 key of its own instead of the one in sonar-project.properties
+#
+# Until the organization is set the job is **skipped**, not failed. A repository that has not been
+# connected to SonarQube yet has no quality gate to pass, and a red cross saying so would read as
+# "this code failed Sonar's checks" — which would be a lie about the code. Set the two settings and
+# the job runs on the next push to main; a failing gate fails the build from then on.
 name: CI
 
 on:
@@ -39,7 +46,9 @@ jobs:
   sonarqube:
     name: SonarQube quality gate
     needs: check
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && vars.SONAR_ORGANIZATION != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -51,8 +60,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The gate judges coverage of new code, so the analysis is given a measurement rather than
+      # left to assume one. It re-runs the suite, which the check job has already proved green.
+      - run: npm run coverage
       - name: Analyse and wait for the quality gate
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY }}
         run: npm run sonar -- --wait

@@ -17,6 +17,9 @@ runs/
 # one host's night, and approving it is what puts the change in the tree where it can be committed.
 incidents/
 
+# Measured, not committed: `npm run coverage` writes it, and the Sonar analysis uploads it.
+coverage/
+
 # Local configuration, from .env.example.
 .env
 

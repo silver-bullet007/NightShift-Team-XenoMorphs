@@ -473,26 +473,52 @@ npm run check         # lint, then the whole test suite
 **To SonarQube Cloud**, where the project's quality gate lives:
 
 ```bash
-# 1. Create the project at https://sonarcloud.io; note its organization slug.
+# 1. Create the project at https://sonarcloud.io; note its organization slug and its project key.
 # 2. Put SONAR_ORGANIZATION and SONAR_TOKEN in .env, or in your CI secrets.
+npm run coverage      # measures coverage, so the gate judges it instead of assuming it
 npm run sonar
 ```
 
-`sonar-project.properties` says *what* to analyse (`src` as sources, `test` as tests; `docs/`,
-`runs/`, `incidents/` and `.nightshift/` excluded, since the first is written by the doc-keeper, the
-third is what the watcher staged for review, and the rest are one pass's logs and state). The
-organization and the token are secrets and are deliberately not in it: `scripts/sonar.mjs` reads them
-from the environment and exits `78` with a readable message when they are absent, so a missing token
-never looks like a failed quality gate.
+`sonar-project.properties` says *what* to analyse (`src` and `sample-app/src` as sources, the test
+trees as tests; `docs/`, `runs/`, `incidents/` and `.nightshift/` excluded, since the first is
+written by the doc-keeper, the third is what the watcher staged for review, and the rest are one
+pass's logs and state). The organization and the token are secrets and are deliberately not in it:
+`scripts/sonar.mjs` reads them from the environment and exits `78` with a readable message when they
+are absent.
 
 **On main, in CI.** `.github/workflows/ci.yml` runs lint and the whole suite on every push and pull
-request, and on pushes to `main` it runs this same `npm run sonar` with `--wait`, which waits for the
-quality gate and **fails the job when the gate fails**. It needs two repository settings:
+request, and on pushes to `main` it measures coverage and runs this same `npm run sonar` with
+`--wait`, which waits for the quality gate and **fails the job when the gate fails**.
+
+### Connecting the repository
 
 | setting | where | what it is |
 | --- | --- | --- |
-| `SONAR_TOKEN` | repository *secret* | an analysis token from SonarQube Cloud |
-| `SONAR_ORGANIZATION` | repository *variable* | the slug in `https://sonarcloud.io/organizations/<slug>` |
+| `SONAR_TOKEN` | repository **secret** | an analysis token: *My Account → Security* on SonarQube Cloud |
+| `SONAR_ORGANIZATION` | repository **variable** | the slug in `https://sonarcloud.io/organizations/<slug>` |
+| `SONAR_PROJECT_KEY` | repository **variable**, optional | only when Cloud gave the project a key of its own |
+
+In *Settings → Secrets and variables → Actions*, the secret goes on the **Secrets** tab and the
+variables on the **Variables** tab. Three things are worth knowing before the first run, because
+each of them fails the job in a way the message does not immediately explain:
+
+- **The project key has to match.** `sonar-project.properties` says `nightshift-team-xenomorphs`.
+  When you import a repository, SonarQube Cloud usually assigns `<your-login>_<repo-name>` instead,
+  and the scanner then reports that the project could not be found. Either rename the key in the
+  Cloud project's settings, or set the `SONAR_PROJECT_KEY` variable to whatever Cloud shows — the
+  variable wins, so no commit is needed to fix it.
+- **Automatic Analysis has to be off.** It is on by default for an imported repository, and it
+  refuses a CI analysis of the same project: *Administration → Analysis Method* → turn off
+  *Automatic Analysis*. This project analyses from CI so that the gate judges exactly what
+  `npm run sonar` uploads.
+- **The gate judges coverage of new code.** The default *Sonar way* gate asks for 80% on new code,
+  so the CI job runs `npm run coverage` first and the analysis carries `coverage/lcov.info` with it.
+
+**Until `SONAR_ORGANIZATION` is set, the job is skipped rather than failed.** It used to fail, which
+put a red cross on `main` reading *SonarQube quality gate — failed*: true of the job, and badly
+misleading about the code, since the analysis had not run at all. A repository that is not connected
+to SonarQube yet has no quality gate to pass, so the honest state is "not applicable". Set the
+settings above and the job runs on the next push to `main`.
 
 That is deliberately the project's own script rather than a third-party action: the analysis CI
 uploads is the one you can reproduce locally with one command.

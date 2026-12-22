@@ -38,6 +38,7 @@
     "demo:watcher": "node src/watcher/run.mjs run sample-app",
     "demo:review": "node src/watcher/approve.mjs list sample-app",
     "lint": "eslint src test scripts sample-app",
+    "coverage": "node scripts/coverage.mjs",
     "sonar": "node scripts/sonar.mjs",
     "test": "node --test --test-concurrency=1 \"test/*.test.mjs\"",
     "check": "npm run lint && npm test"
