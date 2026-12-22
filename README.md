@@ -36,10 +36,10 @@ mid-call, and a nightly handover digest. It is where the durability patterns her
 | claim | the command that shows it |
 | --- | --- |
 | The agents run on Omega | `src/*/workflow.mjs` — `defineWorkflow`, `agentStep`, `toolStep` from `@future-agi/omega-core`, run by `AgentWorkflowRunner` |
-| The repository is connected to SonarQube, and the gate passes on `main` | `npm run lint` locally; `.github/workflows/ci.yml` runs `npm run sonar -- --wait` on every push to `main`, and fails the job when the gate fails |
+| The repository is connected to SonarQube, and the gate passes on `main` | the project page on SonarQube Cloud; `npm run lint` runs Sonar's own JavaScript rules locally, and the CI job can upload the analysis with coverage — see [SonarQube](#sonarqube) |
 | They work on their own for at least six hours, with a log to show it | `npm run night`, then `npm run night:report`; `npm run night:evidence` publishes that log, hours counted out of `steps.jsonl` |
 | It survives having the plug pulled | `npm run drill` — SIGKILL mid-step, restart, same run folder continued |
-| The agents have real work to do | `npm run demo:day` — four commits to [`sample-app/`](sample-app/README.md), then one keeper pass documents them and mends the tests they broke |
+| The agents have real work to do | `npm run demo:day` — eight commits to [`sample-app/`](sample-app/README.md), then one keeper pass documents them and mends the tests they broke |
 | All of it, in three minutes | [`DEMO.md`](DEMO.md) |
 | None of it needs an API key | `npm run check` — 96 tests, keyless and offline |
 
@@ -118,7 +118,7 @@ the change *is*, the second acts on it. The doc-keeper's `apiChanges` list is pa
 to the step that finds the affected tests, which puts it in front of the test-mender together with
 the test sources.
 
-Both specs carry `tools: []`. An agent step whose spec has no `tools` key is offered every tool in
+Every spec carries `tools: []`. An agent step whose spec has no `tools` key is offered every tool in
 the runner's registry when it is the run's only agent — which would let a writer call
 `apply_test_updates` itself, with arguments nobody validated. With an empty list the runner runs the
 step under the runtime's strict tool allowlist, so a call to a tool the agent was not offered is
@@ -179,7 +179,7 @@ refuses unless each snippet appears in its file exactly once.
 ## Setup
 
 **Requirements.** Node 22.12 or newer (`npm run sonar` needs it; everything else runs on 20.11+).
-No API key and no network are needed: with no model named, both agents answer through a
+No API key and no network are needed: with no model named, all four agents answer through a
 deterministic keyless stand-in, so you can see the whole pipeline work before you spend anything.
 
 ```bash
@@ -187,6 +187,28 @@ git clone https://github.com/silver-bullet007/NightShift-Team-XenoMorphs.git
 cd NightShift-Team-XenoMorphs
 npm install
 ```
+
+### Watching all four agents work, in about two minutes
+
+The fastest way to see what this does is to give the agents a day's work and let them do it. Every
+command below is keyless and offline, and everything happens inside
+[`sample-app/`](sample-app/README.md), the ordering service they watch:
+
+```bash
+node src/keeper/overnight.mjs init sample-app   # anchor the schedule
+npm run demo:keeper      # the keepers catch up with the app as it stands
+npm run demo:day         # a day of eight commits lands
+npm run demo:keeper      # tonight: doc-keeper writes the pages, test-mender mends the tests
+npm run demo:orders      # the app now fails on every order
+npm run demo:watcher     # incident-analyst triages it, fix-drafter drafts the repair
+npm run demo:review      # what is waiting for your approval
+```
+
+Then read `git status` (what the agents changed), `sample-app/runs/*/run.log` (every step they took)
+and `sample-app/incidents/*/review.md` (the drafted fix and Sonar's verdict on it). To run the same
+thing unattended across a night instead, see [Holding the watch](#holding-the-watch-for-a-whole-shift).
+
+### Running it on a schedule
 
 **1. Configure (optional).** Every value has a working default.
 
