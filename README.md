@@ -514,6 +514,10 @@ each of them fails the job in a way the message does not immediately explain:
 - **The gate judges coverage of new code.** The default *Sonar way* gate asks for 80% on new code,
   so the CI job runs `npm run coverage` first and the analysis carries `coverage/lcov.info` with it.
 
+Once all three are done, trigger the first analysis from *Actions → CI → **Run workflow*** on `main`
+— no invented commit needed. The job prints the gate's verdict and fails if the gate fails, and the
+project page on SonarQube Cloud is the link to hand to a judge.
+
 **Until `SONAR_ORGANIZATION` is set, the job is skipped rather than failed.** It used to fail, which
 put a red cross on `main` reading *SonarQube quality gate — failed*: true of the job, and badly
 misleading about the code, since the analysis had not run at all. A repository that is not connected

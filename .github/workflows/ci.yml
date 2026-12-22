@@ -18,6 +18,10 @@
 # connected to SonarQube yet has no quality gate to pass, and a red cross saying so would read as
 # "this code failed Sonar's checks" — which would be a lie about the code. Set the two settings and
 # the job runs on the next push to main; a failing gate fails the build from then on.
+#
+# `workflow_dispatch` is there for the moment you finish connecting the project: the Actions tab's
+# "Run workflow" button analyses `main` as it stands, so the first green gate does not have to wait
+# for a commit somebody invents to trigger it.
 name: CI
 
 on:
@@ -25,6 +29,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -47,7 +52,8 @@ jobs:
     name: SonarQube quality gate
     needs: check
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      (github.event_name == 'workflow_dispatch'
+        || (github.event_name == 'push' && github.ref == 'refs/heads/main'))
       && vars.SONAR_ORGANIZATION != ''
     runs-on: ubuntu-latest
     steps:
