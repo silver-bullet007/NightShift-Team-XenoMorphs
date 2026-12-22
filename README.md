@@ -532,6 +532,9 @@ run.
 - **A keyless pass documents, but reasons only as far as a program can.** The deterministic
   stand-in writes the pages from the change report and makes only the test edits that are certain.
   Name a model for the rest.
+- **The suite runs one test file at a time** (`--test-concurrency=1`). Several of these files spawn
+  child processes and kill them mid-step; run in parallel they contend for memory badly enough to
+  stall on a loaded machine. Sequentially the 74 tests take about 100 seconds.
 - `KEEPER_MAX_FILES` caps one pass; a very large day is caught up over several nights.
 - A saved checkpoint holds each step's output as plain text in `.nightshift/`.
 - `sonarqube-scanner@5.1.0` pulls in `node-forge`, which carries two low-severity advisories
