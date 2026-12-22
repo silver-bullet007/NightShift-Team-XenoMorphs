@@ -27,6 +27,7 @@
     "shift:evidence": "node src/nightshift/supervisor.mjs evidence .",
     "shift:status": "node src/nightshift/supervisor.mjs status .",
     "night": "node src/nightshift/supervisor.mjs run sample-app --traffic",
+    "night:unattended": "node scripts/unattended-night.mjs",
     "night:report": "node src/nightshift/supervisor.mjs report sample-app",
     "night:evidence": "node src/nightshift/supervisor.mjs evidence sample-app",
     "night:status": "node src/nightshift/supervisor.mjs status sample-app",

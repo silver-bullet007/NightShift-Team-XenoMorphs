@@ -12,14 +12,25 @@ npm install
 node src/keeper/overnight.mjs init sample-app
 npm run demo:keeper          # the keepers catch up with sample-app as it stands
 
-npm run night                # leave it running: six hours, generating its own work
+npm run night:unattended     # leave it running: six hours, and it pulls its own plug halfway
 ```
 
-Leave it running overnight in its own terminal (or `nohup npm run night &`). It commits one change to
-`sample-app/` roughly every 45 minutes, runs that program every five, documents what it pushed and
-mends the tests — and triages the failures its own pushes cause. **In the middle of it, kill that
-terminal and start `npm run night` again**: that single act gives you both the six-hour log *and* the
-resume in it, and `night:report` will show `resumes: 1` with the end time unmoved.
+Leave it running overnight in its own terminal. It commits one change to `sample-app/` roughly every
+45 minutes, runs that program every five, documents what it pushed and mends the tests — and triages
+the failures its own pushes cause. About three hours in it kills itself with `SIGKILL` and starts
+again, so `night:report` shows `resumes: 1` with the end time unmoved and nobody had to set an alarm.
+
+The machine must not sleep while this runs. The *display* going dark is fine; suspending the system
+is not:
+
+```powershell
+powercfg /change standby-timeout-ac 0        # never sleep on mains power
+powercfg /change hibernate-timeout-ac 0
+```
+
+Do not try to screen-record the six hours. Windows recorders stop when the session locks, and the
+evidence a reviewer wants is the log, not six hours of a dark screen: `unattended-night.txt` holds
+the kill and the restart, and `npm run night:evidence` publishes the shift's own log.
 
 In the morning you will have: eight commits you did not make, pages and test edits sitting
 uncommitted in the working tree, two or three incidents awaiting approval, and one log spanning the

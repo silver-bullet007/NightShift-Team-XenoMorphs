@@ -20,6 +20,10 @@ incidents/
 # Measured, not committed: `npm run coverage` writes it, and the Sonar analysis uploads it.
 coverage/
 
+# One host's console transcript of one unattended night. The shift's own log is the evidence that
+# travels; `npm run night:evidence` publishes that.
+unattended-night.txt
+
 # Local configuration, from .env.example.
 .env
 

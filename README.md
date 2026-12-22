@@ -422,6 +422,50 @@ The commits are real commits, so `npm run night:report` lists them with their SH
 you do not want in the history is `--no-commit`. Git is resolved to an absolute path, never through
 `PATH`.
 
+### A night nobody has to stay up for
+
+Proving that a shift survives being killed means killing it in the middle, and the middle of a night
+is three in the morning. So that part is automated too:
+
+```bash
+npm run night:unattended                       # six hours, the plug pulled about halfway
+npm run night:unattended -- --kill-after 150   # pull it 150 minutes in instead
+npm run night:unattended -- --no-kill          # hold the shift, interrupt nothing
+```
+
+It runs the shift as a child, kills it, waits, and starts it again — and the restarted process
+rejoins the same session, with the same id and the same end time, exactly as a person doing it by
+hand would. Two details are what make the kill worth anything:
+
+- **It is a real kill.** `SIGKILL` on a POSIX host, `TerminateProcess` on Windows. No handler runs,
+  nothing is flushed, and the shift gets no chance to save itself on the way out.
+- **It lands in the work.** A shift sleeps between duty cycles, so a kill at a fixed minute would
+  usually interrupt a sleep and prove little. Past the deadline it watches the shift's own step log
+  and kills once a cycle is in progress — mid-push, mid-keeper-pass or mid-watcher-pass.
+
+Everything both processes print is copied to `unattended-night.txt` as it happens, so the kill and
+the restart are written down even if nothing was recorded on screen:
+
+```
+[…T22:41:39Z] starting the shift (first process)
+[…T22:42:03Z] the kill is due; waiting for a duty cycle to be in progress (up to 10 min)
+[…T22:42:31Z] caught it at: duty.keeper cycle-5
+[…T22:42:31Z] PULLING THE PLUG: SIGKILL 12340 — no handler, no cleanup, no flush
+[…T22:42:31Z] first process ended: SIGKILL
+[…T22:42:34Z] starting the shift again (second process); it should rejoin the same session
+[…T22:44:12Z] second process ended: code 0
+```
+
+and the shift's own log, read back with `npm run night:report`, is the other half of it:
+
+```
+session.started  session=20261222T224148Z__session endsAt=…T22:44:12Z cyclesSoFar=0
+session.resumed  session=20261222T224148Z__session endsAt=…T22:44:12Z cyclesSoFar=4
+session.finished session=20261222T224148Z__session cycles=13 resumes=1
+```
+
+One session, one end time that did not move, and a `resumes: 1` nobody had to set an alarm for.
+
 Three properties make it a shift rather than a loop, and the suite asserts each:
 
 - **Durable.** The session is written to disk after every cycle. A process killed four hours in
