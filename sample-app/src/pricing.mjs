@@ -13,7 +13,8 @@ export const PRICING_RULES = Object.freeze({
   defaults: {
     currency: "GBP",
     taxPercent: 20,
-    roundTo: 2
+    roundTo: 2,
+    giftWrapPence: 250
   }
 });
 
