@@ -239,9 +239,13 @@ PASS: the restarted process continued …/runs/20261221T201444Z__keeper from app
 ### 2:25 — six hours, unattended (20s)
 
 ```bash
+npm run morning              # the handover: what it did, what broke, what needs you
 npm run night:report
 npm run night:evidence       # and commit evidence/<session>/ so the log is on GitHub too
 ```
+
+Read the top of the morning report out: **Needs you**, then **What went wrong**. It is counted out
+of the night's own logs, so every number in it can be checked against the lines underneath.
 
 Point at `elapsedHours`, `cycles`, `resumes: 1`, `heldForSixHours: true`, and the `pushes` list with
 its commit SHAs. Then scroll the log it prints underneath: `session.started`, the duty cycles,

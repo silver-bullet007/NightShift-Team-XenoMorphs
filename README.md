@@ -378,6 +378,7 @@ npm run night -- --hours 8 --interval 600
 npm run night:status                # the shift on disk right now
 npm run night:report                # what it did, and for how long
 npm run night:proof                 # what the logs say about a kill it was carried on from
+npm run morning                     # the handover it leaves on your desk
 npm run night:evidence              # copy that log into evidence/, where it can be committed
 
 npm run shift                       # the same, watching this repository and generating nothing
@@ -466,6 +467,51 @@ session.finished session=20261222T224148Z__session cycles=13 resumes=1
 ```
 
 One session, one end time that did not move, and a `resumes: 1` nobody had to set an alarm for.
+
+### The morning report
+
+A shift that writes only a machine-readable log hands over nothing: somebody still has to read
+seventy-odd timestamped lines to find the one thing waiting for them. `npm run morning` is the
+handover — read back out of the logs, so it can be produced hours later, by a different process,
+and still be exactly what happened:
+
+```markdown
+# Good morning. Here is the night of 2026-12-22.
+
+I worked from 23:50 to 05:50 — 6.0 hours, 72 cycles.
+
+## Needs you
+
+- **20261223T003052Z__b82f0a95eda0** (medium) — buildInvoice failed overnight.
+  Sonar's rules on the drafted fix: **passed**. Staged: `test/incidents/….test.mjs`.
+
+## What I did
+
+- 8 change(s) landed in the codebase while I watched
+- 11 documentation page(s) written or rewritten across 72 pass(es)
+- 6 unit test assertion(s) mended, 0 test file(s) written
+- 72 run(s) of the program, 44 of which came back failing
+
+## What went wrong
+
+- the program I watch failed 44 of its 72 runs. A push renamed a pricing rule and left one
+  caller behind; I raised it rather than fixing it myself.
+- I was killed 1 time(s) and started again. I picked up at the next cycle rather than the
+  first, and the shift still ended when it was always going to.
+
+## The night, as it happened
+
+- `23:50` the shift began
+- `00:30` a developer pushed "Express the tax rate as a percentage" (16b33b7)
+- `00:30` **the program started failing: buildInvoice: pricing rule taxRate is missing**
+- `00:30` **the watcher raised incident 20261223T003052Z__b82f0a95eda0**
+- `00:39` **the process was killed and started again; it carried on at cycle 11**
+```
+
+It opens with what needs a person rather than what went well, and what went wrong gets a section
+rather than a footnote — the failures, the test edits left unresolved, and the kill it was carried
+on from. A handover that only lists wins is not a handover. `npm run morning` files it beside the
+shift's log in `evidence/<session>/morning-report.md`, where it can be committed.
 
 ### Reading the evidence back
 
