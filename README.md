@@ -377,6 +377,7 @@ npm run night                       # six hours over sample-app, generating its 
 npm run night -- --hours 8 --interval 600
 npm run night:status                # the shift on disk right now
 npm run night:report                # what it did, and for how long
+npm run night:proof                 # what the logs say about a kill it was carried on from
 npm run night:evidence              # copy that log into evidence/, where it can be committed
 
 npm run shift                       # the same, watching this repository and generating nothing
@@ -465,6 +466,39 @@ session.finished session=20261222T224148Z__session cycles=13 resumes=1
 ```
 
 One session, one end time that did not move, and a `resumes: 1` nobody had to set an alarm for.
+
+### Reading the evidence back
+
+`npm run night:proof` answers the only question that matters about a pulled plug — *did it carry on,
+or start over?* — by reading the logs rather than asserting anything, and it reports the two levels
+separately because they are different claims:
+
+```
+  THE SHIFT
+  session.started   2026-12-22T23:23:06.069Z   process 27416
+  session.resumed   2026-12-22T23:23:23.290Z
+    session         20261222T232306Z__session   <- THE SAME ONE
+    ends at         2026-12-22T23:35:06.067Z    <- UNMOVED BY THE KILL
+    process         2984                        <- A DIFFERENT PROCESS
+    cycles so far   4
+  the cycle after the kill was 5, not 1.
+  PROVEN: one shift, one end time, and the cycle count carried on across the kill.
+
+  THE AGENTS' OWN WORK
+  20261222T233658Z__night-20261222T233657Z
+    killed inside   apply_doc_updates
+    had finished    input, scan_changes, doc_brief
+    agent work kept doc-keeper (doc_brief)
+    ran after       apply_doc_updates, find_affected_tests, test_brief, …
+    asked again     NO AGENT WAS ASKED AGAIN
+  PROVEN: an agent's work was checkpointed by Omega, survived the kill, and was used
+  by the restarted process instead of being done a second time.
+```
+
+The second half needs the kill to have landed *inside* a pass, and a duty cycle is seconds of work
+between minutes of sleep — so a kill usually interrupts the sleep, and the report says so rather
+than reporting the first claim as the second. `npm run demo:plug` is the way to land one
+deliberately.
 
 Three properties make it a shift rather than a loop, and the suite asserts each:
 

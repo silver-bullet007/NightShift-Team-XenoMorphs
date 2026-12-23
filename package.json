@@ -31,6 +31,7 @@
     "night:report": "node src/nightshift/supervisor.mjs report sample-app",
     "night:evidence": "node src/nightshift/supervisor.mjs evidence sample-app",
     "night:status": "node src/nightshift/supervisor.mjs status sample-app",
+    "night:proof": "node scripts/resume-proof.mjs",
     "drill": "node scripts/pull-the-plug.mjs",
     "demo:day": "node scripts/day-of-pushes.mjs",
     "demo:keeper": "node src/keeper/overnight.mjs handover sample-app",
