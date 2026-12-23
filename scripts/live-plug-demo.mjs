@@ -34,8 +34,15 @@ import { PUSHES, planPush, writePush } from "../src/nightshift/pushes.mjs";
 /** The throwaway checkout this runs against. */
 const DEMO_DIR = join(".nightshift", "live-demo");
 
-/** The app it is a copy of. */
-const APP_DIR = "sample-app";
+/**
+ * The app it is a copy of: the frozen snapshot, not the live `sample-app/`.
+ *
+ * The demo lands one of the day's pushes and needs an app that push has not been applied to yet.
+ * `sample-app/` is what a running shift works on — it commits those same pushes to it as the night
+ * goes by — so copying it would make this demo fail partway through a shift, with a message about a
+ * snippet that is not there. The snapshot is the one copy nothing is allowed to change.
+ */
+const APP_DIR = join("test", "fixtures", "ordering-app");
 
 /** The step the pass stops in: the first one after the doc-keeper has finished deciding. */
 const STOP_AT = "apply_doc_updates";
@@ -53,7 +60,10 @@ const RULE = "=".repeat(74);
 async function prepare(root) {
   rmSync(root, { recursive: true, force: true });
   mkdirSync(root, { recursive: true });
+  // The tests come too: the push renames a field they assert on key by key, so the test-mender has
+  // real work waiting for it on the other side of the kill.
   for (const part of ["src", "test"]) cpSync(join(APP_DIR, part), join(root, part), { recursive: true });
+  mkdirSync(join(root, "test"), { recursive: true });
 
   if (!existsSync(scheduleFileIn(root))) initKeeperSchedule(root);
   console.log(`setting up ${DEMO_DIR}/ as a copy of ${APP_DIR}/`);
