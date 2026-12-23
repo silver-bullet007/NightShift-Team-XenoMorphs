@@ -14,6 +14,7 @@ import { after, before, describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import { KEEPER_SCHEDULE_FILE } from "../src/keeper/overnight.mjs";
 import { exportShiftEvidence } from "../src/nightshift/evidence.mjs";
+import { gatherMorning, renderMorning } from "../src/nightshift/morning-report.mjs";
 import { readSession, runSession, sessionReport, sessionStatus } from "../src/nightshift/supervisor.mjs";
 
 /** One simulated hour of shift, in the fake clock's milliseconds. */
@@ -217,6 +218,38 @@ describe("a shift that makes its own work", () => {
 
   it("says in the log how the day was spread before the first push lands", () => {
     assert.match(readFileSync(join(result.logDir, "run.log"), "utf8"), /traffic\.planned .*everyCycles=1/);
+  });
+
+  it("leaves a morning report of what it did, counted out of that same log", () => {
+    const morning = gatherMorning(dir);
+    assert.equal(morning.shift.sessionId, result.sessionId);
+    assert.equal(morning.shift.pushes.length, 3);
+    assert.ok(morning.keepers.pages > 0, "the doc-keeper wrote pages, and the report counts them");
+    assert.ok(morning.moments.length > 0);
+  });
+
+  it("writes a report that names the change it pushed and the failure that followed", () => {
+    const page = renderMorning(gatherMorning(dir));
+    assert.match(page, /# Good morning/);
+    assert.match(page, /Add express shipping/);
+    assert.match(page, /## What went wrong/);
+    assert.match(page, /the program I watch failed/, "a handover that hides the failures is not one");
+  });
+
+  it("counts only the passes of this shift, not a catch-up somebody ran before it", () => {
+    const before = gatherMorning(dir).keepers;
+
+    // A keeper pass logged the day before the shift began: the catch-up somebody runs by hand. Its
+    // folder is named for the instant it started, which is how the report knows it is not the
+    // shift's work to report.
+    const older = join(dir, "runs", "20200101T000000Z__night-20200101T000000Z");
+    mkdirSync(older, { recursive: true });
+    writeFileSync(
+      join(older, "steps.jsonl"),
+      `${JSON.stringify({ at: "2020-01-01T00:00:00.000Z", kind: "apply_doc_updates", data: { pages: 99 } })}\n`
+    );
+
+    assert.deepEqual(gatherMorning(dir).keepers, before, "a pass from before the shift is not the shift's");
   });
 });
 
