@@ -35,6 +35,6 @@ export function netTotal(order) {
  * @param order the order to price.
  * @param rules the money rules; the frozen defaults unless a caller pins its own.
  */
-export function orderTotal(order, rules = PRICING_RULES.defaults) {
-  return Math.round(netTotal(order) * (1 + rules.taxPercent / 100));
+export function orderTotal(order, rules = PRICING_RULES.defaults, shippingPence = 0) {
+  return Math.round(netTotal(order) * (1 + rules.taxPercent / 100)) + shippingPence;
 }
