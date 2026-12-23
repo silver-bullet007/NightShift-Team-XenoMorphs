@@ -16,18 +16,6 @@ export const CATALOGUE = Object.freeze({
 /** One product, or `undefined` when the SKU is not in the catalogue. */
 export const productOf = (sku) => CATALOGUE[sku];
 
-/**
- * The price of one SKU, in pence.
- *
- * Kept for the callers that only ever wanted a price. Pricing itself reads the product, because it
- * needs the weight too.
- */
-export function priceOf(sku) {
-  const product = productOf(sku);
-  if (product === undefined) throw new Error(`unknown sku: ${sku}`);
-  return product.pence;
-}
-
 /** The weight of an order's items, in grams. */
 export function weightOf(items) {
   return items.reduce((grams, item) => grams + (productOf(item.sku)?.weightGrams ?? 0) * item.quantity, 0);
