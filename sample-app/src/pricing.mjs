@@ -12,7 +12,7 @@ export const PRICING_RULES = Object.freeze({
   name: "pricing",
   defaults: {
     currency: "GBP",
-    taxRate: 0.2,
+    taxPercent: 20,
     roundTo: 2
   }
 });
@@ -36,5 +36,5 @@ export function netTotal(order) {
  * @param rules the money rules; the frozen defaults unless a caller pins its own.
  */
 export function orderTotal(order, rules = PRICING_RULES.defaults) {
-  return Math.round(netTotal(order) * (1 + rules.taxRate));
+  return Math.round(netTotal(order) * (1 + rules.taxPercent / 100));
 }
