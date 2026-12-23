@@ -18,7 +18,7 @@ describe("the pricing rules", () => {
   });
 
   it("charges tax at a fifth", () => {
-    assert.equal(PRICING_RULES.defaults.taxRate, 0.2);
+    assert.equal(PRICING_RULES.defaults.taxPercent, 0.2);
   });
 });
 
@@ -37,7 +37,7 @@ describe("pricing one order", () => {
 
   it("applies tax to the total", () => {
     const total = orderTotal(order({ sku: "desk-lamp", quantity: 1 }));
-    assert.equal(total, Math.round(2_400 * (1 + PRICING_RULES.defaults.taxRate)));
+    assert.equal(total, Math.round(2_400 * (1 + PRICING_RULES.defaults.taxPercent)));
     assert.equal(total, 2_880);
   });
 });

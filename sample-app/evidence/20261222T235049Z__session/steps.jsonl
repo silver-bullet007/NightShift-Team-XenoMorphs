@@ -1,0 +1,378 @@
+{"at":"2026-12-22T23:50:49.701Z","kind":"session.started","data":{"session":"20261222T235049Z__session","endsAt":"2026-12-23T05:50:49.700Z","hours":6,"intervalSeconds":300,"cyclesSoFar":0,"watching":"D:\\NightShift-Team-XenoMorphs\\sample-app","traffic":true,"pid":21232,"model":"nightshift-offline"}}
+{"at":"2026-12-22T23:50:49.711Z","kind":"traffic.planned","data":{"pushesLeft":"8/8","everyCycles":9,"aboutEveryMinutes":45,"roomForCycles":72,"commits":true}}
+{"at":"2026-12-22T23:50:50.040Z","kind":"traffic.push","step":"cycle-1","data":{"push":"1/8","message":"Add express shipping","files":["src/shipping.mjs"],"changes":["new_module(3 exports)"],"commit":"483e6ed"}}
+{"at":"2026-12-22T23:50:50.199Z","kind":"traffic.batch","step":"cycle-1","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-22T23:50:50.203Z","kind":"duty.traffic","step":"cycle-1","data":{"pushed":"Add express shipping","commit":"483e6ed","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-22T23:50:50.466Z","kind":"duty.keeper","step":"cycle-1","data":{"outcome":"ran","night":"night-20261222T235050Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-22T23:50:50.481Z","kind":"duty.watcher","step":"cycle-1","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-22T23:50:50.482Z","kind":"session.cycle","step":"cycle-1","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":0}}
+{"at":"2026-12-22T23:55:50.623Z","kind":"traffic.batch","step":"cycle-2","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-22T23:55:50.625Z","kind":"duty.traffic","step":"cycle-2","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-22T23:55:50.630Z","kind":"duty.keeper","step":"cycle-2","data":{"outcome":"ran","night":"night-20261222T235550Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-22T23:55:50.642Z","kind":"duty.watcher","step":"cycle-2","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-22T23:55:50.642Z","kind":"session.cycle","step":"cycle-2","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":5}}
+{"at":"2026-12-23T00:00:50.769Z","kind":"traffic.batch","step":"cycle-3","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T00:00:50.773Z","kind":"duty.traffic","step":"cycle-3","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-23T00:00:50.778Z","kind":"duty.keeper","step":"cycle-3","data":{"outcome":"ran","night":"night-20261223T000050Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:00:50.800Z","kind":"duty.watcher","step":"cycle-3","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:00:50.801Z","kind":"session.cycle","step":"cycle-3","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":10}}
+{"at":"2026-12-23T00:05:50.915Z","kind":"traffic.batch","step":"cycle-4","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T00:05:50.917Z","kind":"duty.traffic","step":"cycle-4","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-23T00:05:50.922Z","kind":"duty.keeper","step":"cycle-4","data":{"outcome":"ran","night":"night-20261223T000550Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:05:50.942Z","kind":"duty.watcher","step":"cycle-4","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:05:50.943Z","kind":"session.cycle","step":"cycle-4","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":15}}
+{"at":"2026-12-23T00:10:51.046Z","kind":"traffic.batch","step":"cycle-5","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T00:10:51.049Z","kind":"duty.traffic","step":"cycle-5","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-23T00:10:51.055Z","kind":"duty.keeper","step":"cycle-5","data":{"outcome":"ran","night":"night-20261223T001051Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:10:51.076Z","kind":"duty.watcher","step":"cycle-5","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:10:51.077Z","kind":"session.cycle","step":"cycle-5","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":20}}
+{"at":"2026-12-23T00:15:51.283Z","kind":"traffic.batch","step":"cycle-6","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T00:15:51.288Z","kind":"duty.traffic","step":"cycle-6","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-23T00:15:51.295Z","kind":"duty.keeper","step":"cycle-6","data":{"outcome":"ran","night":"night-20261223T001551Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:15:51.321Z","kind":"duty.watcher","step":"cycle-6","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:15:51.322Z","kind":"session.cycle","step":"cycle-6","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":25}}
+{"at":"2026-12-23T00:20:51.453Z","kind":"traffic.batch","step":"cycle-7","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T00:20:51.456Z","kind":"duty.traffic","step":"cycle-7","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-23T00:20:51.463Z","kind":"duty.keeper","step":"cycle-7","data":{"outcome":"ran","night":"night-20261223T002051Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:20:51.498Z","kind":"duty.watcher","step":"cycle-7","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:20:51.499Z","kind":"session.cycle","step":"cycle-7","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":30}}
+{"at":"2026-12-23T00:25:51.666Z","kind":"traffic.batch","step":"cycle-8","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T00:25:51.670Z","kind":"duty.traffic","step":"cycle-8","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":7}}
+{"at":"2026-12-23T00:25:51.678Z","kind":"duty.keeper","step":"cycle-8","data":{"outcome":"ran","night":"night-20261223T002551Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:25:51.704Z","kind":"duty.watcher","step":"cycle-8","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:25:51.705Z","kind":"session.cycle","step":"cycle-8","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":35}}
+{"at":"2026-12-23T00:30:52.074Z","kind":"traffic.push","step":"cycle-9","data":{"push":"2/8","message":"Express the tax rate as a percentage","files":["src/pricing.mjs"],"changes":["fields_renamed(taxRate -> taxPercent)"],"commit":"16b33b7","breaks":"buildInvoice now asks for a pricing rule that no longer exists"}}
+{"at":"2026-12-23T00:30:52.216Z","kind":"traffic.batch","step":"cycle-9","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:30:52.220Z","kind":"duty.traffic","step":"cycle-9","data":{"pushed":"Express the tax rate as a percentage","commit":"16b33b7","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:30:52.393Z","kind":"duty.keeper","step":"cycle-9","data":{"outcome":"ran","night":"night-20261223T003052Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T00:30:55.304Z","kind":"duty.watcher","step":"cycle-9","data":{"status":"succeeded","signals":1,"incident":"20261223T003052Z__b82f0a95eda0","check":"passed"}}
+{"at":"2026-12-23T00:30:55.305Z","kind":"session.cycle","step":"cycle-9","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":40}}
+{"at":"2026-12-23T00:35:55.471Z","kind":"traffic.batch","step":"cycle-10","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:35:55.477Z","kind":"duty.traffic","step":"cycle-10","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:35:55.491Z","kind":"duty.keeper","step":"cycle-10","data":{"outcome":"ran","night":"night-20261223T003555Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:35:55.551Z","kind":"duty.watcher","step":"cycle-10","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:35:55.552Z","kind":"session.cycle","step":"cycle-10","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":45}}
+{"at":"2026-12-23T00:39:42.430Z","kind":"session.resumed","data":{"session":"20261222T235049Z__session","endsAt":"2026-12-23T05:50:49.700Z","hours":6,"intervalSeconds":300,"cyclesSoFar":10,"watching":"D:\\NightShift-Team-XenoMorphs\\sample-app","traffic":true,"pid":20448,"model":"nightshift-offline"}}
+{"at":"2026-12-23T00:39:42.459Z","kind":"traffic.planned","data":{"pushesLeft":"6/8","everyCycles":10,"aboutEveryMinutes":50,"roomForCycles":63,"commits":true}}
+{"at":"2026-12-23T00:39:42.754Z","kind":"traffic.batch","step":"cycle-11","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:39:42.762Z","kind":"duty.traffic","step":"cycle-11","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:39:42.798Z","kind":"duty.keeper","step":"cycle-11","data":{"outcome":"ran","night":"night-20261223T003942Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:39:42.897Z","kind":"duty.watcher","step":"cycle-11","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:39:42.899Z","kind":"session.cycle","step":"cycle-11","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":49}}
+{"at":"2026-12-23T00:44:43.031Z","kind":"traffic.batch","step":"cycle-12","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:44:43.035Z","kind":"duty.traffic","step":"cycle-12","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:44:43.043Z","kind":"duty.keeper","step":"cycle-12","data":{"outcome":"ran","night":"night-20261223T004443Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:44:43.088Z","kind":"duty.watcher","step":"cycle-12","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:44:43.091Z","kind":"session.cycle","step":"cycle-12","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":54}}
+{"at":"2026-12-23T00:49:43.226Z","kind":"traffic.batch","step":"cycle-13","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:49:43.231Z","kind":"duty.traffic","step":"cycle-13","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:49:43.244Z","kind":"duty.keeper","step":"cycle-13","data":{"outcome":"ran","night":"night-20261223T004943Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:49:43.299Z","kind":"duty.watcher","step":"cycle-13","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:49:43.301Z","kind":"session.cycle","step":"cycle-13","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":59}}
+{"at":"2026-12-23T00:54:43.503Z","kind":"traffic.batch","step":"cycle-14","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:54:43.507Z","kind":"duty.traffic","step":"cycle-14","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:54:43.515Z","kind":"duty.keeper","step":"cycle-14","data":{"outcome":"ran","night":"night-20261223T005443Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:54:43.557Z","kind":"duty.watcher","step":"cycle-14","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:54:43.557Z","kind":"session.cycle","step":"cycle-14","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":64}}
+{"at":"2026-12-23T00:59:43.705Z","kind":"traffic.batch","step":"cycle-15","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T00:59:43.708Z","kind":"duty.traffic","step":"cycle-15","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T00:59:43.715Z","kind":"duty.keeper","step":"cycle-15","data":{"outcome":"ran","night":"night-20261223T005943Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T00:59:43.763Z","kind":"duty.watcher","step":"cycle-15","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T00:59:43.764Z","kind":"session.cycle","step":"cycle-15","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":69}}
+{"at":"2026-12-23T01:04:43.932Z","kind":"traffic.batch","step":"cycle-16","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:04:43.937Z","kind":"duty.traffic","step":"cycle-16","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T01:04:43.947Z","kind":"duty.keeper","step":"cycle-16","data":{"outcome":"ran","night":"night-20261223T010443Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:04:44.024Z","kind":"duty.watcher","step":"cycle-16","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:04:44.026Z","kind":"session.cycle","step":"cycle-16","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":74}}
+{"at":"2026-12-23T01:09:44.191Z","kind":"traffic.batch","step":"cycle-17","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:09:44.194Z","kind":"duty.traffic","step":"cycle-17","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T01:09:44.201Z","kind":"duty.keeper","step":"cycle-17","data":{"outcome":"ran","night":"night-20261223T010944Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:09:44.246Z","kind":"duty.watcher","step":"cycle-17","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:09:44.247Z","kind":"session.cycle","step":"cycle-17","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":79}}
+{"at":"2026-12-23T01:14:44.411Z","kind":"traffic.batch","step":"cycle-18","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:14:44.415Z","kind":"duty.traffic","step":"cycle-18","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T01:14:44.421Z","kind":"duty.keeper","step":"cycle-18","data":{"outcome":"ran","night":"night-20261223T011444Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:14:44.477Z","kind":"duty.watcher","step":"cycle-18","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:14:44.480Z","kind":"session.cycle","step":"cycle-18","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":84}}
+{"at":"2026-12-23T01:19:44.681Z","kind":"traffic.batch","step":"cycle-19","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:19:44.685Z","kind":"duty.traffic","step":"cycle-19","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":6}}
+{"at":"2026-12-23T01:19:44.694Z","kind":"duty.keeper","step":"cycle-19","data":{"outcome":"ran","night":"night-20261223T011944Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:19:44.792Z","kind":"duty.watcher","step":"cycle-19","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:19:44.793Z","kind":"session.cycle","step":"cycle-19","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":89}}
+{"at":"2026-12-23T01:24:45.211Z","kind":"traffic.push","step":"cycle-20","data":{"push":"3/8","message":"Charge shipping on the order total","files":["src/pricing.mjs"],"changes":["params((order, rules) -> (order, rules, shippingPence))"],"commit":"b59230a"}}
+{"at":"2026-12-23T01:24:45.398Z","kind":"traffic.batch","step":"cycle-20","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:24:45.403Z","kind":"duty.traffic","step":"cycle-20","data":{"pushed":"Charge shipping on the order total","commit":"b59230a","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:24:45.813Z","kind":"duty.keeper","step":"cycle-20","data":{"outcome":"ran","night":"night-20261223T012445Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T01:24:45.883Z","kind":"duty.watcher","step":"cycle-20","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:24:45.885Z","kind":"session.cycle","step":"cycle-20","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":94}}
+{"at":"2026-12-23T01:29:45.995Z","kind":"traffic.batch","step":"cycle-21","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:29:45.998Z","kind":"duty.traffic","step":"cycle-21","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:29:46.005Z","kind":"duty.keeper","step":"cycle-21","data":{"outcome":"ran","night":"night-20261223T012945Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:29:46.058Z","kind":"duty.watcher","step":"cycle-21","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:29:46.059Z","kind":"session.cycle","step":"cycle-21","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":99}}
+{"at":"2026-12-23T01:34:46.221Z","kind":"traffic.batch","step":"cycle-22","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:34:46.225Z","kind":"duty.traffic","step":"cycle-22","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:34:46.233Z","kind":"duty.keeper","step":"cycle-22","data":{"outcome":"ran","night":"night-20261223T013446Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:34:46.317Z","kind":"duty.watcher","step":"cycle-22","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:34:46.318Z","kind":"session.cycle","step":"cycle-22","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":104}}
+{"at":"2026-12-23T01:39:46.482Z","kind":"traffic.batch","step":"cycle-23","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:39:46.485Z","kind":"duty.traffic","step":"cycle-23","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:39:46.491Z","kind":"duty.keeper","step":"cycle-23","data":{"outcome":"ran","night":"night-20261223T013946Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:39:46.548Z","kind":"duty.watcher","step":"cycle-23","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:39:46.549Z","kind":"session.cycle","step":"cycle-23","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":109}}
+{"at":"2026-12-23T01:44:46.700Z","kind":"traffic.batch","step":"cycle-24","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:44:46.703Z","kind":"duty.traffic","step":"cycle-24","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:44:46.708Z","kind":"duty.keeper","step":"cycle-24","data":{"outcome":"ran","night":"night-20261223T014446Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:44:46.768Z","kind":"duty.watcher","step":"cycle-24","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:44:46.768Z","kind":"session.cycle","step":"cycle-24","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":114}}
+{"at":"2026-12-23T01:49:46.906Z","kind":"traffic.batch","step":"cycle-25","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:49:46.909Z","kind":"duty.traffic","step":"cycle-25","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:49:46.915Z","kind":"duty.keeper","step":"cycle-25","data":{"outcome":"ran","night":"night-20261223T014946Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:49:46.980Z","kind":"duty.watcher","step":"cycle-25","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:49:46.981Z","kind":"session.cycle","step":"cycle-25","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":119}}
+{"at":"2026-12-23T01:54:47.122Z","kind":"traffic.batch","step":"cycle-26","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:54:47.125Z","kind":"duty.traffic","step":"cycle-26","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:54:47.131Z","kind":"duty.keeper","step":"cycle-26","data":{"outcome":"ran","night":"night-20261223T015447Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:54:47.199Z","kind":"duty.watcher","step":"cycle-26","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:54:47.200Z","kind":"session.cycle","step":"cycle-26","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":124}}
+{"at":"2026-12-23T01:59:47.366Z","kind":"traffic.batch","step":"cycle-27","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T01:59:47.369Z","kind":"duty.traffic","step":"cycle-27","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T01:59:47.375Z","kind":"duty.keeper","step":"cycle-27","data":{"outcome":"ran","night":"night-20261223T015947Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T01:59:47.444Z","kind":"duty.watcher","step":"cycle-27","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T01:59:47.445Z","kind":"session.cycle","step":"cycle-27","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":129}}
+{"at":"2026-12-23T02:04:47.597Z","kind":"traffic.batch","step":"cycle-28","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:04:47.600Z","kind":"duty.traffic","step":"cycle-28","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T02:04:47.608Z","kind":"duty.keeper","step":"cycle-28","data":{"outcome":"ran","night":"night-20261223T020447Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:04:47.677Z","kind":"duty.watcher","step":"cycle-28","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:04:47.678Z","kind":"session.cycle","step":"cycle-28","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":134}}
+{"at":"2026-12-23T02:09:47.835Z","kind":"traffic.batch","step":"cycle-29","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:09:47.838Z","kind":"duty.traffic","step":"cycle-29","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":5}}
+{"at":"2026-12-23T02:09:47.848Z","kind":"duty.keeper","step":"cycle-29","data":{"outcome":"ran","night":"night-20261223T020947Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:09:47.916Z","kind":"duty.watcher","step":"cycle-29","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:09:47.917Z","kind":"session.cycle","step":"cycle-29","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":139}}
+{"at":"2026-12-23T02:14:48.278Z","kind":"traffic.push","step":"cycle-30","data":{"push":"4/8","message":"Offer gift wrapping","files":["src/pricing.mjs"],"changes":["fields_added(giftWrapPence)"],"commit":"1f1b92d"}}
+{"at":"2026-12-23T02:14:48.460Z","kind":"traffic.batch","step":"cycle-30","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:14:48.464Z","kind":"duty.traffic","step":"cycle-30","data":{"pushed":"Offer gift wrapping","commit":"1f1b92d","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:14:48.601Z","kind":"duty.keeper","step":"cycle-30","data":{"outcome":"ran","night":"night-20261223T021448Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T02:14:48.714Z","kind":"duty.watcher","step":"cycle-30","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:14:48.715Z","kind":"session.cycle","step":"cycle-30","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":144}}
+{"at":"2026-12-23T02:19:48.932Z","kind":"traffic.batch","step":"cycle-31","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:19:48.948Z","kind":"duty.traffic","step":"cycle-31","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:19:48.973Z","kind":"duty.keeper","step":"cycle-31","data":{"outcome":"ran","night":"night-20261223T021948Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:19:49.053Z","kind":"duty.watcher","step":"cycle-31","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:19:49.054Z","kind":"session.cycle","step":"cycle-31","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":149}}
+{"at":"2026-12-23T02:24:49.225Z","kind":"traffic.batch","step":"cycle-32","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:24:49.229Z","kind":"duty.traffic","step":"cycle-32","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:24:49.237Z","kind":"duty.keeper","step":"cycle-32","data":{"outcome":"ran","night":"night-20261223T022449Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:24:49.312Z","kind":"duty.watcher","step":"cycle-32","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:24:49.313Z","kind":"session.cycle","step":"cycle-32","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":154}}
+{"at":"2026-12-23T02:29:49.463Z","kind":"traffic.batch","step":"cycle-33","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:29:49.467Z","kind":"duty.traffic","step":"cycle-33","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:29:49.476Z","kind":"duty.keeper","step":"cycle-33","data":{"outcome":"ran","night":"night-20261223T022949Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:29:49.553Z","kind":"duty.watcher","step":"cycle-33","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:29:49.554Z","kind":"session.cycle","step":"cycle-33","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":159}}
+{"at":"2026-12-23T02:34:49.731Z","kind":"traffic.batch","step":"cycle-34","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:34:49.734Z","kind":"duty.traffic","step":"cycle-34","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:34:49.743Z","kind":"duty.keeper","step":"cycle-34","data":{"outcome":"ran","night":"night-20261223T023449Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:34:49.826Z","kind":"duty.watcher","step":"cycle-34","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:34:49.827Z","kind":"session.cycle","step":"cycle-34","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":164}}
+{"at":"2026-12-23T02:39:49.987Z","kind":"traffic.batch","step":"cycle-35","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:39:49.990Z","kind":"duty.traffic","step":"cycle-35","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:39:50.000Z","kind":"duty.keeper","step":"cycle-35","data":{"outcome":"ran","night":"night-20261223T023949Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:39:50.085Z","kind":"duty.watcher","step":"cycle-35","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:39:50.086Z","kind":"session.cycle","step":"cycle-35","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":169}}
+{"at":"2026-12-23T02:44:50.265Z","kind":"traffic.batch","step":"cycle-36","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:44:50.267Z","kind":"duty.traffic","step":"cycle-36","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:44:50.276Z","kind":"duty.keeper","step":"cycle-36","data":{"outcome":"ran","night":"night-20261223T024450Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:44:50.361Z","kind":"duty.watcher","step":"cycle-36","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:44:50.361Z","kind":"session.cycle","step":"cycle-36","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":174}}
+{"at":"2026-12-23T02:49:50.526Z","kind":"traffic.batch","step":"cycle-37","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:49:50.530Z","kind":"duty.traffic","step":"cycle-37","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:49:50.541Z","kind":"duty.keeper","step":"cycle-37","data":{"outcome":"ran","night":"night-20261223T024950Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:49:50.641Z","kind":"duty.watcher","step":"cycle-37","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:49:50.644Z","kind":"session.cycle","step":"cycle-37","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":179}}
+{"at":"2026-12-23T02:54:50.774Z","kind":"traffic.batch","step":"cycle-38","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:54:50.778Z","kind":"duty.traffic","step":"cycle-38","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:54:50.786Z","kind":"duty.keeper","step":"cycle-38","data":{"outcome":"ran","night":"night-20261223T025450Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:54:50.879Z","kind":"duty.watcher","step":"cycle-38","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:54:50.880Z","kind":"session.cycle","step":"cycle-38","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":184}}
+{"at":"2026-12-23T02:59:51.043Z","kind":"traffic.batch","step":"cycle-39","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate is missing from the defaults"}}
+{"at":"2026-12-23T02:59:51.046Z","kind":"duty.traffic","step":"cycle-39","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":4}}
+{"at":"2026-12-23T02:59:51.056Z","kind":"duty.keeper","step":"cycle-39","data":{"outcome":"ran","night":"night-20261223T025951Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T02:59:51.150Z","kind":"duty.watcher","step":"cycle-39","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T02:59:51.151Z","kind":"session.cycle","step":"cycle-39","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":189}}
+{"at":"2026-12-23T03:04:51.487Z","kind":"traffic.push","step":"cycle-40","data":{"push":"5/8","message":"Print the currency symbol on every invoice","files":["src/invoice.mjs"],"changes":"none the keepers track","commit":"1a9c6ad","breaks":"the symbol was never added to the pricing rules, so every invoice names two missing rules"}}
+{"at":"2026-12-23T03:04:51.641Z","kind":"traffic.batch","step":"cycle-40","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:04:51.646Z","kind":"duty.traffic","step":"cycle-40","data":{"pushed":"Print the currency symbol on every invoice","commit":"1a9c6ad","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:04:51.785Z","kind":"duty.keeper","step":"cycle-40","data":{"outcome":"ran","night":"night-20261223T030451Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T03:04:58.163Z","kind":"duty.watcher","step":"cycle-40","data":{"status":"succeeded","signals":1,"incident":"20261223T030451Z__dff7a481874d","check":"passed"}}
+{"at":"2026-12-23T03:04:58.164Z","kind":"session.cycle","step":"cycle-40","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":194}}
+{"at":"2026-12-23T03:09:58.313Z","kind":"traffic.batch","step":"cycle-41","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:09:58.316Z","kind":"duty.traffic","step":"cycle-41","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:09:58.324Z","kind":"duty.keeper","step":"cycle-41","data":{"outcome":"ran","night":"night-20261223T030958Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:09:58.424Z","kind":"duty.watcher","step":"cycle-41","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:09:58.425Z","kind":"session.cycle","step":"cycle-41","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":199}}
+{"at":"2026-12-23T03:14:58.562Z","kind":"traffic.batch","step":"cycle-42","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:14:58.566Z","kind":"duty.traffic","step":"cycle-42","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:14:58.575Z","kind":"duty.keeper","step":"cycle-42","data":{"outcome":"ran","night":"night-20261223T031458Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:14:58.677Z","kind":"duty.watcher","step":"cycle-42","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:14:58.677Z","kind":"session.cycle","step":"cycle-42","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":204}}
+{"at":"2026-12-23T03:19:58.829Z","kind":"traffic.batch","step":"cycle-43","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:19:58.831Z","kind":"duty.traffic","step":"cycle-43","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:19:58.841Z","kind":"duty.keeper","step":"cycle-43","data":{"outcome":"ran","night":"night-20261223T031958Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:19:58.945Z","kind":"duty.watcher","step":"cycle-43","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:19:58.945Z","kind":"session.cycle","step":"cycle-43","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":209}}
+{"at":"2026-12-23T03:24:59.090Z","kind":"traffic.batch","step":"cycle-44","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:24:59.092Z","kind":"duty.traffic","step":"cycle-44","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:24:59.101Z","kind":"duty.keeper","step":"cycle-44","data":{"outcome":"ran","night":"night-20261223T032459Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:24:59.204Z","kind":"duty.watcher","step":"cycle-44","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:24:59.204Z","kind":"session.cycle","step":"cycle-44","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":214}}
+{"at":"2026-12-23T03:29:59.391Z","kind":"traffic.batch","step":"cycle-45","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:29:59.395Z","kind":"duty.traffic","step":"cycle-45","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:29:59.406Z","kind":"duty.keeper","step":"cycle-45","data":{"outcome":"ran","night":"night-20261223T032959Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:29:59.524Z","kind":"duty.watcher","step":"cycle-45","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:29:59.525Z","kind":"session.cycle","step":"cycle-45","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":219}}
+{"at":"2026-12-23T03:34:59.681Z","kind":"traffic.batch","step":"cycle-46","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:34:59.683Z","kind":"duty.traffic","step":"cycle-46","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:34:59.692Z","kind":"duty.keeper","step":"cycle-46","data":{"outcome":"ran","night":"night-20261223T033459Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:34:59.796Z","kind":"duty.watcher","step":"cycle-46","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:34:59.797Z","kind":"session.cycle","step":"cycle-46","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":224}}
+{"at":"2026-12-23T03:39:59.966Z","kind":"traffic.batch","step":"cycle-47","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:39:59.969Z","kind":"duty.traffic","step":"cycle-47","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:39:59.979Z","kind":"duty.keeper","step":"cycle-47","data":{"outcome":"ran","night":"night-20261223T033959Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:40:00.098Z","kind":"duty.watcher","step":"cycle-47","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:40:00.099Z","kind":"session.cycle","step":"cycle-47","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":229}}
+{"at":"2026-12-23T03:45:00.261Z","kind":"traffic.batch","step":"cycle-48","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:45:00.265Z","kind":"duty.traffic","step":"cycle-48","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:45:00.273Z","kind":"duty.keeper","step":"cycle-48","data":{"outcome":"ran","night":"night-20261223T034500Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:45:00.386Z","kind":"duty.watcher","step":"cycle-48","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:45:00.387Z","kind":"session.cycle","step":"cycle-48","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":234}}
+{"at":"2026-12-23T03:50:00.553Z","kind":"traffic.batch","step":"cycle-49","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:50:00.555Z","kind":"duty.traffic","step":"cycle-49","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":3}}
+{"at":"2026-12-23T03:50:00.563Z","kind":"duty.keeper","step":"cycle-49","data":{"outcome":"ran","night":"night-20261223T035000Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T03:50:00.681Z","kind":"duty.watcher","step":"cycle-49","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:50:00.682Z","kind":"session.cycle","step":"cycle-49","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":239}}
+{"at":"2026-12-23T03:55:01.015Z","kind":"traffic.push","step":"cycle-50","data":{"push":"6/8","message":"Drop the deprecated priceOf helper","files":["src/catalog.mjs"],"changes":["exports_removed(priceOf)"],"commit":"21221ea"}}
+{"at":"2026-12-23T03:55:01.170Z","kind":"traffic.batch","step":"cycle-50","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T03:55:01.174Z","kind":"duty.traffic","step":"cycle-50","data":{"pushed":"Drop the deprecated priceOf helper","commit":"21221ea","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T03:55:01.310Z","kind":"duty.keeper","step":"cycle-50","data":{"outcome":"ran","night":"night-20261223T035501Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T03:55:01.502Z","kind":"duty.watcher","step":"cycle-50","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T03:55:01.504Z","kind":"session.cycle","step":"cycle-50","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":244}}
+{"at":"2026-12-23T04:00:01.662Z","kind":"traffic.batch","step":"cycle-51","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:00:01.665Z","kind":"duty.traffic","step":"cycle-51","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:00:01.674Z","kind":"duty.keeper","step":"cycle-51","data":{"outcome":"ran","night":"night-20261223T040001Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:00:01.796Z","kind":"duty.watcher","step":"cycle-51","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:00:01.797Z","kind":"session.cycle","step":"cycle-51","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":249}}
+{"at":"2026-12-23T04:05:01.946Z","kind":"traffic.batch","step":"cycle-52","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:05:01.949Z","kind":"duty.traffic","step":"cycle-52","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:05:01.967Z","kind":"duty.keeper","step":"cycle-52","data":{"outcome":"ran","night":"night-20261223T040501Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:05:02.091Z","kind":"duty.watcher","step":"cycle-52","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:05:02.092Z","kind":"session.cycle","step":"cycle-52","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":254}}
+{"at":"2026-12-23T04:10:02.253Z","kind":"traffic.batch","step":"cycle-53","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:10:02.256Z","kind":"duty.traffic","step":"cycle-53","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:10:02.265Z","kind":"duty.keeper","step":"cycle-53","data":{"outcome":"ran","night":"night-20261223T041002Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:10:02.386Z","kind":"duty.watcher","step":"cycle-53","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:10:02.387Z","kind":"session.cycle","step":"cycle-53","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":259}}
+{"at":"2026-12-23T04:15:02.525Z","kind":"traffic.batch","step":"cycle-54","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:15:02.530Z","kind":"duty.traffic","step":"cycle-54","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:15:02.538Z","kind":"duty.keeper","step":"cycle-54","data":{"outcome":"ran","night":"night-20261223T041502Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:15:02.663Z","kind":"duty.watcher","step":"cycle-54","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:15:02.664Z","kind":"session.cycle","step":"cycle-54","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":264}}
+{"at":"2026-12-23T04:20:02.808Z","kind":"traffic.batch","step":"cycle-55","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:20:02.810Z","kind":"duty.traffic","step":"cycle-55","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:20:02.821Z","kind":"duty.keeper","step":"cycle-55","data":{"outcome":"ran","night":"night-20261223T042002Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:20:02.954Z","kind":"duty.watcher","step":"cycle-55","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:20:02.955Z","kind":"session.cycle","step":"cycle-55","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":269}}
+{"at":"2026-12-23T04:25:03.081Z","kind":"traffic.batch","step":"cycle-56","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:25:03.085Z","kind":"duty.traffic","step":"cycle-56","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:25:03.093Z","kind":"duty.keeper","step":"cycle-56","data":{"outcome":"ran","night":"night-20261223T042503Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:25:03.222Z","kind":"duty.watcher","step":"cycle-56","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:25:03.223Z","kind":"session.cycle","step":"cycle-56","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":274}}
+{"at":"2026-12-23T04:30:03.355Z","kind":"traffic.batch","step":"cycle-57","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:30:03.358Z","kind":"duty.traffic","step":"cycle-57","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:30:03.366Z","kind":"duty.keeper","step":"cycle-57","data":{"outcome":"ran","night":"night-20261223T043003Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:30:03.502Z","kind":"duty.watcher","step":"cycle-57","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:30:03.503Z","kind":"session.cycle","step":"cycle-57","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":279}}
+{"at":"2026-12-23T04:35:03.659Z","kind":"traffic.batch","step":"cycle-58","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:35:03.663Z","kind":"duty.traffic","step":"cycle-58","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:35:03.678Z","kind":"duty.keeper","step":"cycle-58","data":{"outcome":"ran","night":"night-20261223T043503Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:35:03.814Z","kind":"duty.watcher","step":"cycle-58","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:35:03.815Z","kind":"session.cycle","step":"cycle-58","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":284}}
+{"at":"2026-12-23T04:40:04.001Z","kind":"traffic.batch","step":"cycle-59","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:40:04.005Z","kind":"duty.traffic","step":"cycle-59","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":2}}
+{"at":"2026-12-23T04:40:04.016Z","kind":"duty.keeper","step":"cycle-59","data":{"outcome":"ran","night":"night-20261223T044004Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:40:04.204Z","kind":"duty.watcher","step":"cycle-59","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:40:04.205Z","kind":"session.cycle","step":"cycle-59","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":289}}
+{"at":"2026-12-23T04:45:04.652Z","kind":"traffic.push","step":"cycle-60","data":{"push":"7/8","message":"Say what weightOf weighs and in what","files":["src/catalog.mjs","src/shipping.mjs"],"changes":["exports_added(orderWeightGrams)","exports_removed(weightOf)"],"commit":"a9c8610"}}
+{"at":"2026-12-23T04:45:04.823Z","kind":"traffic.batch","step":"cycle-60","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:45:04.828Z","kind":"duty.traffic","step":"cycle-60","data":{"pushed":"Say what weightOf weighs and in what","commit":"a9c8610","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T04:45:04.963Z","kind":"duty.keeper","step":"cycle-60","data":{"outcome":"ran","night":"night-20261223T044504Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T04:45:05.185Z","kind":"duty.watcher","step":"cycle-60","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:45:05.186Z","kind":"session.cycle","step":"cycle-60","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":294}}
+{"at":"2026-12-23T04:50:05.326Z","kind":"traffic.batch","step":"cycle-61","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:50:05.330Z","kind":"duty.traffic","step":"cycle-61","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T04:50:05.338Z","kind":"duty.keeper","step":"cycle-61","data":{"outcome":"ran","night":"night-20261223T045005Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:50:05.483Z","kind":"duty.watcher","step":"cycle-61","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:50:05.483Z","kind":"session.cycle","step":"cycle-61","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":299}}
+{"at":"2026-12-23T04:55:05.620Z","kind":"traffic.batch","step":"cycle-62","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T04:55:05.623Z","kind":"duty.traffic","step":"cycle-62","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T04:55:05.632Z","kind":"duty.keeper","step":"cycle-62","data":{"outcome":"ran","night":"night-20261223T045505Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T04:55:05.771Z","kind":"duty.watcher","step":"cycle-62","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T04:55:05.772Z","kind":"session.cycle","step":"cycle-62","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":304}}
+{"at":"2026-12-23T05:00:05.928Z","kind":"traffic.batch","step":"cycle-63","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:00:05.933Z","kind":"duty.traffic","step":"cycle-63","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:00:05.946Z","kind":"duty.keeper","step":"cycle-63","data":{"outcome":"ran","night":"night-20261223T050005Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:00:06.130Z","kind":"duty.watcher","step":"cycle-63","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:00:06.130Z","kind":"session.cycle","step":"cycle-63","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":309}}
+{"at":"2026-12-23T05:05:06.279Z","kind":"traffic.batch","step":"cycle-64","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:05:06.282Z","kind":"duty.traffic","step":"cycle-64","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:05:06.301Z","kind":"duty.keeper","step":"cycle-64","data":{"outcome":"ran","night":"night-20261223T050506Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:05:06.514Z","kind":"duty.watcher","step":"cycle-64","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:05:06.515Z","kind":"session.cycle","step":"cycle-64","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":314}}
+{"at":"2026-12-23T05:10:06.693Z","kind":"traffic.batch","step":"cycle-65","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:10:06.696Z","kind":"duty.traffic","step":"cycle-65","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:10:06.708Z","kind":"duty.keeper","step":"cycle-65","data":{"outcome":"ran","night":"night-20261223T051006Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:10:06.927Z","kind":"duty.watcher","step":"cycle-65","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:10:06.927Z","kind":"session.cycle","step":"cycle-65","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":319}}
+{"at":"2026-12-23T05:15:07.088Z","kind":"traffic.batch","step":"cycle-66","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:15:07.092Z","kind":"duty.traffic","step":"cycle-66","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:15:07.105Z","kind":"duty.keeper","step":"cycle-66","data":{"outcome":"ran","night":"night-20261223T051507Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:15:07.331Z","kind":"duty.watcher","step":"cycle-66","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:15:07.331Z","kind":"session.cycle","step":"cycle-66","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":324}}
+{"at":"2026-12-23T05:20:07.506Z","kind":"traffic.batch","step":"cycle-67","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:20:07.512Z","kind":"duty.traffic","step":"cycle-67","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:20:07.526Z","kind":"duty.keeper","step":"cycle-67","data":{"outcome":"ran","night":"night-20261223T052007Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:20:07.765Z","kind":"duty.watcher","step":"cycle-67","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:20:07.766Z","kind":"session.cycle","step":"cycle-67","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":329}}
+{"at":"2026-12-23T05:25:07.953Z","kind":"traffic.batch","step":"cycle-68","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:25:07.958Z","kind":"duty.traffic","step":"cycle-68","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:25:07.969Z","kind":"duty.keeper","step":"cycle-68","data":{"outcome":"ran","night":"night-20261223T052507Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:25:08.200Z","kind":"duty.watcher","step":"cycle-68","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:25:08.201Z","kind":"session.cycle","step":"cycle-68","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":334}}
+{"at":"2026-12-23T05:30:08.345Z","kind":"traffic.batch","step":"cycle-69","data":{"ran":true,"healthy":false,"failures":3,"error":"FAILED SO-4401 at buildInvoice: pricing rule taxRate, symbol is missing from the defaults"}}
+{"at":"2026-12-23T05:30:08.348Z","kind":"duty.traffic","step":"cycle-69","data":{"pushed":"nothing this cycle","program":"3 failed","pushesLeft":1}}
+{"at":"2026-12-23T05:30:08.356Z","kind":"duty.keeper","step":"cycle-69","data":{"outcome":"ran","night":"night-20261223T053008Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:30:08.526Z","kind":"duty.watcher","step":"cycle-69","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:30:08.527Z","kind":"session.cycle","step":"cycle-69","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":339}}
+{"at":"2026-12-23T05:35:08.890Z","kind":"traffic.push","step":"cycle-70","data":{"push":"8/8","message":"Ask the pricing rules for the names they actually have","files":["src/pricing.mjs","src/invoice.mjs"],"changes":["fields_added(symbol)"],"commit":"cbd8e09","repairs":"every order can be invoiced again"}}
+{"at":"2026-12-23T05:35:09.103Z","kind":"traffic.batch","step":"cycle-70","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T05:35:09.108Z","kind":"duty.traffic","step":"cycle-70","data":{"pushed":"Ask the pricing rules for the names they actually have","commit":"cbd8e09","program":"healthy","pushesLeft":0}}
+{"at":"2026-12-23T05:35:09.278Z","kind":"duty.keeper","step":"cycle-70","data":{"outcome":"ran","night":"night-20261223T053509Z","reason":"forced","pass":"succeeded","pending":"no"}}
+{"at":"2026-12-23T05:35:09.591Z","kind":"duty.watcher","step":"cycle-70","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:35:09.592Z","kind":"session.cycle","step":"cycle-70","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":344}}
+{"at":"2026-12-23T05:40:09.731Z","kind":"traffic.batch","step":"cycle-71","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T05:40:09.735Z","kind":"duty.traffic","step":"cycle-71","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":0}}
+{"at":"2026-12-23T05:40:09.744Z","kind":"duty.keeper","step":"cycle-71","data":{"outcome":"ran","night":"night-20261223T054009Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:40:09.918Z","kind":"duty.watcher","step":"cycle-71","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:40:09.918Z","kind":"session.cycle","step":"cycle-71","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":349}}
+{"at":"2026-12-23T05:45:10.074Z","kind":"traffic.batch","step":"cycle-72","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T05:45:10.077Z","kind":"duty.traffic","step":"cycle-72","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":0}}
+{"at":"2026-12-23T05:45:10.090Z","kind":"duty.keeper","step":"cycle-72","data":{"outcome":"ran","night":"night-20261223T054510Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:45:10.298Z","kind":"duty.watcher","step":"cycle-72","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:45:10.298Z","kind":"session.cycle","step":"cycle-72","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":354}}
+{"at":"2026-12-23T05:50:10.462Z","kind":"traffic.batch","step":"cycle-73","data":{"ran":true,"healthy":true,"failures":0}}
+{"at":"2026-12-23T05:50:10.466Z","kind":"duty.traffic","step":"cycle-73","data":{"pushed":"nothing this cycle","program":"healthy","pushesLeft":0}}
+{"at":"2026-12-23T05:50:10.480Z","kind":"duty.keeper","step":"cycle-73","data":{"outcome":"ran","night":"night-20261223T055010Z","reason":"forced","pass":"no_changes","pending":"no"}}
+{"at":"2026-12-23T05:50:10.714Z","kind":"duty.watcher","step":"cycle-73","data":{"status":"no_signals","signals":0,"incident":"none","check":"none"}}
+{"at":"2026-12-23T05:50:10.714Z","kind":"session.cycle","step":"cycle-73","data":{"status":"ran","keeper":"ran","watcher":"ran","elapsedMinutes":359}}
+{"at":"2026-12-23T05:50:49.708Z","kind":"session.finished","data":{"session":"20261222T235049Z__session","cycles":73,"resumes":1,"elapsedHours":"6.00"}}

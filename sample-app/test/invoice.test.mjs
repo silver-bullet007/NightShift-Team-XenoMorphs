@@ -31,12 +31,12 @@ describe("building an invoice", () => {
 
 describe("an invoice whose pricing rules are incomplete", () => {
   it("names the rule that is missing instead of invoicing NaN", () => {
-    const { taxRate, ...withoutTax } = PRICING_RULES.defaults;
-    assert.ok(taxRate !== undefined, "the defaults are expected to carry a tax rate");
-    assert.throws(() => buildInvoice(order({ sku: "desk-lamp", quantity: 1 }), withoutTax), /taxRate is missing/);
+    const { taxPercent, ...withoutTax } = PRICING_RULES.defaults;
+    assert.ok(taxPercent !== undefined, "the defaults are expected to carry a tax rate");
+    assert.throws(() => buildInvoice(order({ sku: "desk-lamp", quantity: 1 }), withoutTax), /taxPercent is missing/);
   });
 
   it("names every missing rule at once", () => {
-    assert.throws(() => buildInvoice(order({ sku: "desk-lamp", quantity: 1 }), {}), /currency, taxRate/);
+    assert.throws(() => buildInvoice(order({ sku: "desk-lamp", quantity: 1 }), {}), /currency, taxPercent/);
   });
 });
