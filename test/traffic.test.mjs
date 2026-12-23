@@ -10,7 +10,7 @@
  * Runs with no API key and no network.
  */
 import assert from "node:assert/strict";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -19,13 +19,20 @@ import { openRunLog } from "../src/keeper/journal.mjs";
 import { PUSHES } from "../src/nightshift/pushes.mjs";
 import { nextPushIndex, pushSpacing, readTraffic, trafficCycle, trafficPlan } from "../src/nightshift/traffic.mjs";
 
-/** The app the pushes are written against. */
-const APP = fileURLToPath(new URL("../sample-app", import.meta.url));
+/**
+ * The app the pushes are written against: the frozen snapshot, not the live `sample-app/`.
+ *
+ * `sample-app/` is what the shift works on overnight — it commits these same pushes to it, writes
+ * pages into it and edits its tests — so a test that copied it would pass or fail depending on what
+ * the agents had been up to. The snapshot is the one thing here nothing is allowed to change.
+ */
+const APP = fileURLToPath(new URL("./fixtures/ordering-app", import.meta.url));
 
-/** A copy of the watched checkout, so a test pushes to its own tree. */
+/** A checkout of the app with none of the day's pushes applied, for a test to push to. */
 function createApp() {
   const dir = mkdtempSync(join(tmpdir(), "traffic-"));
-  for (const part of ["src", "test"]) cpSync(join(APP, part), join(dir, part), { recursive: true });
+  cpSync(join(APP, "src"), join(dir, "src"), { recursive: true });
+  mkdirSync(join(dir, "test"), { recursive: true });
   return dir;
 }
 
@@ -58,7 +65,7 @@ describe("spreading a day of pushes over a night", () => {
   });
 });
 
-describe("a night of traffic against the real app", () => {
+describe("a night of traffic against the app itself", () => {
   let dir;
   let stateDir;
   let log;

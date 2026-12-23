@@ -175,11 +175,13 @@ describe("a shift that makes its own work", () => {
   let report;
 
   before(async () => {
-    // The watched checkout is a copy of the real sample app, because the pushes are written against
-    // it and its program is the one a cycle runs.
+    // The watched checkout is the frozen snapshot of the app, because the pushes are written
+    // against it and its program is the one a cycle runs. Not `sample-app/` itself: the shift works
+    // on that overnight, and a fixture cannot be a directory something else is allowed to change.
     dir = mkdtempSync(join(tmpdir(), "busy-shift-"));
-    const app = fileURLToPath(new URL("../sample-app", import.meta.url));
-    for (const part of ["src", "test"]) cpSync(join(app, part), join(dir, part), { recursive: true });
+    const app = fileURLToPath(new URL("./fixtures/ordering-app", import.meta.url));
+    cpSync(join(app, "src"), join(dir, "src"), { recursive: true });
+    mkdirSync(join(dir, "test"), { recursive: true });
 
     const clock = fakeClock("2026-12-22T22:00:00Z");
     result = await runSession(dir, {
