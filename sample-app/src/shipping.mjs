@@ -1,7 +1,7 @@
 /**
  * What it costs to ship an order, and how fast.
  */
-import { weightOf } from "./catalog.mjs";
+import { orderWeightGrams } from "./catalog.mjs";
 
 /** The shipping rules an order is charged under. */
 export const SHIPPING_RULES = Object.freeze({
@@ -16,7 +16,7 @@ export const SHIPPING_RULES = Object.freeze({
 
 /** Whether an order is light enough to go express. */
 export function canGoExpress(order) {
-  return weightOf(order.items) <= SHIPPING_RULES.defaults.expressMaxGrams;
+  return orderWeightGrams(order.items) <= SHIPPING_RULES.defaults.expressMaxGrams;
 }
 
 /**

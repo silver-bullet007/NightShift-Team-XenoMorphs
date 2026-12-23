@@ -17,6 +17,6 @@ export const CATALOGUE = Object.freeze({
 export const productOf = (sku) => CATALOGUE[sku];
 
 /** The weight of an order's items, in grams. */
-export function weightOf(items) {
+export function orderWeightGrams(items) {
   return items.reduce((grams, item) => grams + (productOf(item.sku)?.weightGrams ?? 0) * item.quantity, 0);
 }
