@@ -8,7 +8,7 @@
 import { PRICING_RULES, orderTotal } from "./pricing.mjs";
 
 /** The rules an invoice cannot be built without. */
-const REQUIRED_RULES = Object.freeze(["currency", "taxRate", "symbol"]);
+const REQUIRED_RULES = Object.freeze(["currency", "taxPercent", "symbol"]);
 
 /** Pence as the money a customer reads. */
 const money = (pence, currency) => `${currency} ${(pence / 100).toFixed(2)}`;
